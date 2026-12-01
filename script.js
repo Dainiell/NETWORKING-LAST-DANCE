@@ -1,5 +1,5 @@
 /* =========================================================
-   SRWE // REVIEW — Networking 2 · Modules 12, 13, 14
+   Networking 2 Review — script.js · Modules 12, 13, 14
    All questions are built from the three module PDFs:
    M12 WLAN Concepts · M13 WLAN Configuration · M14 Routing Concepts
    ========================================================= */
@@ -1064,6 +1064,13 @@ function viewHome() {
   app.innerHTML = `
   <section class="view home">
     <h1>Modules 12–14</h1>
+    <div class="sticker-banner">
+      <div class="sticker-badge">${STICKER_SVG}</div>
+      <div class="sticker-text">
+        <b>Win a sticker for every correct answer!</b>
+        <span>You have <strong>${store.get("stickers", 0)}</strong> sticker${store.get("stickers", 0) === 1 ? "" : "s"} so far</span>
+      </div>
+    </div>
     <div class="list">${rows}</div>
     <div class="list">
       <article class="row row-exam">
@@ -1072,6 +1079,10 @@ function viewHome() {
         ${score("all")}
         <div class="row-actions"><button class="btn btn-primary" data-action="setup" data-mod="all">Start</button></div>
       </article>
+    </div>
+    <h2 class="section-title">Wall of Fame</h2>
+    <div class="wall">
+      ${[...REACT.good, ...REACT.bad].map((src, k) => `<figure class="pic" style="--r:${[-4, 3, -2, 5, -3, 2, -5][k % 7]}deg"><img src="${src}" alt=""></figure>`).join("")}
     </div>
   </section>`;
   scrollTop();
@@ -1201,7 +1212,7 @@ function viewQuiz() {
   const feedback = showResult ? `
     <div class="feedback ${isRight ? "good" : "bad"}">
       <img class="react" src="${S.react[i]}" alt="">
-      <p>${esc(q.e)}</p>
+      <div>${isRight ? `<p class="won">${STICKER_SVG} +1 sticker</p>` : ""}<p>${esc(q.e)}</p></div>
     </div>` : "";
 
   let primary;
@@ -1254,6 +1265,15 @@ function viewQuiz() {
   </section>`;
 }
 
+const STICKER_SVG = `<svg class="sticker-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 15.4 6.8 18.1l1-5.8L3.5 8.2l5.9-.9z" fill="currentColor"/></svg>`;
+
+function addStickers(n) { store.set("stickers", store.get("stickers", 0) + n); }
+
+function lockAnswer(i) {
+  S.locked[i] = true;
+  if (sameSet(S.ans[i], S.qs[i].a)) { addStickers(1); S.earned = (S.earned || 0) + 1; S.justWon = i; }
+}
+
 function pick(oi) {
   const i = S.idx, q = S.qs[i];
   if (S.mode === "practice" && S.locked[i]) return;
@@ -1264,7 +1284,7 @@ function pick(oi) {
     else if (sel.length < q.a.length) sel.push(oi);
   } else sel = [oi];
   S.ans[i] = sel;
-  if (S.mode === "practice" && !multi) S.locked[i] = true;
+  if (S.mode === "practice" && !multi) lockAnswer(i);
   viewQuiz();
 }
 
@@ -1302,6 +1322,7 @@ function finish() {
   S.time = elapsed();
   S.score = S.qs.filter((q, i) => sameSet(S.ans[i], q.a)).length;
   S.pct = Math.round((S.score / S.qs.length) * 100);
+  if (S.mode === "exam" && S.score) { addStickers(S.score); S.earned = S.score; }
   if (["12", "13", "14", "all"].includes(S.key)) {
     const best = store.get("best", {});
     if (best[S.key] == null || S.pct > best[S.key]) best[S.key] = S.pct;
@@ -1350,6 +1371,7 @@ function viewResults(filter) {
     <header class="score-head">
       <img class="react-big" src="${S.resultPic ||= pickReact(S.pct >= 75 ? "good" : "bad")}" alt="">
       <div class="score"><b>${S.pct}%</b><span>${S.score} / ${total} · ${fmtTime(S.time)}</span></div>
+      ${S.earned ? `<p class="won big">${STICKER_SVG} You won ${S.earned} sticker${S.earned > 1 ? "s" : ""}!</p>` : ""}
       <div class="btn-row">
         ${wrong ? `<button class="btn btn-primary" data-action="retry-wrong">Retry ${wrong} missed</button>` : ""}
         <button class="btn" data-action="retry-all">Try again</button>
@@ -1465,7 +1487,7 @@ document.addEventListener("click", e => {
       closeModal(); onConfirm = null; break;
     case "confirm": { const f = onConfirm; onConfirm = null; closeModal(); if (f) f(); break; }
     case "pick": pick(Number(el.dataset.i)); break;
-    case "check": S.locked[S.idx] = true; viewQuiz(); break;
+    case "check": lockAnswer(S.idx); viewQuiz(); break;
     case "next": go(1); break;
     case "prev": go(-1); break;
     case "jump": S.idx = Number(el.dataset.i); viewQuiz(); break;
@@ -1525,5 +1547,21 @@ document.addEventListener("keydown", e => {
 window.addEventListener("beforeunload", e => {
   if (S && !S.finished) { e.preventDefault(); e.returnValue = ""; }
 });
+
+/* ---------------------------------------------------------
+   THEME
+   --------------------------------------------------------- */
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  document.querySelectorAll("[data-theme-pick]").forEach(b => b.setAttribute("aria-pressed", b.dataset.themePick === t));
+  store.set("theme", t);
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-theme-pick]");
+  if (b) applyTheme(b.dataset.themePick);
+});
+const THEMES = ["matrix", "sand", "rose", "mono"];
+const savedTheme = store.get("theme", "matrix");
+applyTheme(THEMES.includes(savedTheme) ? savedTheme : "matrix");
 
 viewHome();
