@@ -1564,4 +1564,202 @@ const THEMES = ["matrix", "sand", "rose", "mono"];
 const savedTheme = store.get("theme", "matrix");
 applyTheme(THEMES.includes(savedTheme) ? savedTheme : "matrix");
 
+/* ---------------------------------------------------------
+   LIVE CHAT (needs: node server.js)
+   --------------------------------------------------------- */
+const CHAT = { open: false, msgs: [], online: 0, es: null, status: "idle", unread: 0 };
+
+function chatName() { return store.get("chatName", ""); }
+
+/* Realtime via a public MQTT-over-WebSocket broker — works on static hosting (Vercel). */
+const CHAT_TOPIC = "networkslastdance/nw2-review/chat/v1";
+const CHAT_BROKERS = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt"];
+const CHAT_ID = Math.random().toString(36).slice(2, 10);
+const seenIds = new Set();
+const peers = new Map(); // cid -> last seen ms
+
+function chatSave() { store.set("chatMsgs", CHAT.msgs.slice(-100)); }
+function chatAdd(m, fromSync) {
+  if (!m || !m.id || seenIds.has(m.id)) return false;
+  if (typeof m.name !== "string" || typeof m.text !== "string") return false;
+  seenIds.add(m.id);
+  CHAT.msgs.push({ id: m.id, name: m.name.slice(0, 24), text: m.text.slice(0, 300), at: Number(m.at) || Date.now() });
+  CHAT.msgs.sort((a, b) => a.at - b.at);
+  if (CHAT.msgs.length > 100) CHAT.msgs.splice(0, CHAT.msgs.length - 100);
+  if (!fromSync && !CHAT.open && m.name !== chatName()) CHAT.unread++;
+  return true;
+}
+function chatPub(obj) {
+  if (CHAT.es && CHAT.es.connected) CHAT.es.publish(CHAT_TOPIC, JSON.stringify(obj));
+}
+function countOnline() {
+  const now = Date.now();
+  for (const [k, t] of peers) if (now - t > 45000) peers.delete(k);
+  CHAT.online = peers.size + 1;
+}
+
+function chatConnect(brokerIdx = 0) {
+  if (CHAT.es) return;
+  if (typeof mqtt === "undefined") { CHAT.status = "offline"; renderChat(); return; }
+  store.get("chatMsgs", []).forEach(m => chatAdd(m, true));
+  CHAT.status = "connecting";
+  const client = mqtt.connect(CHAT_BROKERS[brokerIdx], {
+    clientId: "nw2_" + CHAT_ID, clean: true, reconnectPeriod: 3000, connectTimeout: 8000, keepalive: 30
+  });
+  CHAT.es = client;
+  let everConnected = false;
+
+  client.on("connect", () => {
+    everConnected = true;
+    CHAT.status = "live";
+    client.subscribe(CHAT_TOPIC, () => {
+      chatPub({ t: "ping", cid: CHAT_ID });
+      chatPub({ t: "sync-req", cid: CHAT_ID });
+    });
+    countOnline(); renderChat(true);
+  });
+  client.on("message", (_topic, payload) => {
+    let d; try { d = JSON.parse(payload.toString()); } catch (_) { return; }
+    if (!d || d.cid === CHAT_ID) return;
+    if (d.cid) peers.set(d.cid, Date.now());
+    if (d.t === "msg") { if (chatAdd(d.m)) { chatSave(); renderChat(true); } }
+    else if (d.t === "sync-req") {
+      // reply with recent history (small random delay so not everyone answers at once)
+      setTimeout(() => chatPub({ t: "sync", cid: CHAT_ID, to: d.cid, msgs: CHAT.msgs.slice(-50) }), 200 + Math.random() * 800);
+    } else if (d.t === "sync" && d.to === CHAT_ID && Array.isArray(d.msgs)) {
+      let added = false; d.msgs.forEach(m => { if (chatAdd(m, true)) added = true; });
+      if (added) { chatSave(); renderChat(true); }
+    } else if (d.t === "bye") peers.delete(d.cid);
+    countOnline(); renderChat();
+  });
+  client.on("reconnect", () => { CHAT.status = "connecting"; renderChat(); });
+  client.on("offline", () => { CHAT.status = "connecting"; renderChat(); });
+  client.on("error", () => {});
+  // fall back to the next broker if the first one never connects
+  setTimeout(() => {
+    if (!everConnected && brokerIdx + 1 < CHAT_BROKERS.length) {
+      client.end(true); CHAT.es = null; chatConnect(brokerIdx + 1);
+    }
+  }, 9000);
+}
+
+setInterval(() => { chatPub({ t: "ping", cid: CHAT_ID }); countOnline(); renderChat(); }, 15000);
+window.addEventListener("beforeunload", () => chatPub({ t: "bye", cid: CHAT_ID }));
+
+function chatSend(text) {
+  const m = { id: CHAT_ID + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: chatName(), text, at: Date.now() };
+  chatAdd(m); chatSave(); renderChat(true);
+  chatPub({ t: "msg", cid: CHAT_ID, m });
+}
+
+function fmtClock(t) {
+  const d = new Date(t);
+  return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+}
+
+function renderChat(scroll) {
+  const root = $("#chat-root");
+  if (!root) return;
+  const name = chatName();
+  const badge = CHAT.unread ? `<span class="chat-unread">${CHAT.unread > 9 ? "9+" : CHAT.unread}</span>` : "";
+  const fab = `<button class="chat-fab" data-chat="toggle" aria-label="${CHAT.open ? "Close chat" : "Open chat"}">
+      ${CHAT.open
+        ? `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>`
+        : `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>`}
+      ${badge}
+    </button>`;
+
+  if (!CHAT.open) { root.innerHTML = fab; return; }
+
+  let body;
+  if (CHAT.status === "offline") {
+    body = `<div class="chat-empty">
+      <b>Chat couldn't load</b>
+      <p>Check your internet connection, then refresh the page.</p>
+    </div>`;
+  } else if (!name) {
+    body = `<form class="chat-name" data-chat-form="name">
+      <b>Enter your name to join</b>
+      <input id="chat-name-input" maxlength="24" autocomplete="off" placeholder="Your name" required>
+      <button class="btn btn-primary" type="submit">Join chat</button>
+    </form>`;
+  } else {
+    const list = CHAT.msgs.map(m => {
+      const mine = m.name === name;
+      return `<li class="msg ${mine ? "mine" : ""}">
+        ${mine ? "" : `<span class="msg-name">${esc(m.name)}</span>`}
+        <span class="bubble">${esc(m.text)}</span>
+        <span class="msg-time">${fmtClock(m.at)}</span>
+      </li>`;
+    }).join("") || `<li class="chat-hint">No messages yet. Say hi!</li>`;
+    body = `<ul class="chat-list" id="chat-list">${list}</ul>
+      <form class="chat-input" data-chat-form="send">
+        <input id="chat-text" maxlength="300" autocomplete="off" placeholder="Message as ${esc(name)}" ${CHAT.status === "live" ? "" : "disabled"}>
+        <button class="btn btn-primary" type="submit" aria-label="Send" ${CHAT.status === "live" ? "" : "disabled"}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </form>`;
+  }
+
+  const status = CHAT.status === "live" ? `<span class="dot live"></span>${CHAT.online} online`
+    : CHAT.status === "offline" ? `<span class="dot"></span>Offline`
+    : `<span class="dot"></span>Connecting…`;
+
+  const keep = document.activeElement && document.activeElement.id === "chat-text" ? $("#chat-text").value : null;
+
+  root.innerHTML = `
+    <section class="chat-panel" aria-label="Live chat">
+      <header class="chat-head">
+        <div><b>Live chat</b><span class="chat-status">${status}</span></div>
+        ${name ? `<button class="link" data-chat="rename">${esc(name)} · change</button>` : ""}
+      </header>
+      ${body}
+    </section>
+    ${fab}`;
+
+  if (keep !== null && $("#chat-text")) { const t = $("#chat-text"); t.value = keep; t.focus(); }
+  const list = $("#chat-list");
+  if (list && (scroll || true)) list.scrollTop = list.scrollHeight;
+  if (!name && $("#chat-name-input") && document.activeElement?.id !== "chat-name-input") $("#chat-name-input").focus();
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-chat]");
+  if (!b) return;
+  if (b.dataset.chat === "toggle") {
+    CHAT.open = !CHAT.open;
+    if (CHAT.open) { CHAT.unread = 0; chatConnect(); }
+    renderChat(true);
+    if (CHAT.open && $("#chat-text")) $("#chat-text").focus();
+  }
+  if (b.dataset.chat === "rename") { store.set("chatName", ""); renderChat(); }
+});
+
+document.addEventListener("submit", e => {
+  const f = e.target.closest("[data-chat-form]");
+  if (!f) return;
+  e.preventDefault();
+  if (f.dataset.chatForm === "name") {
+    const v = $("#chat-name-input").value.trim().slice(0, 24);
+    if (!v) return;
+    store.set("chatName", v);
+    renderChat(true);
+    $("#chat-text") && $("#chat-text").focus();
+  } else {
+    const input = $("#chat-text");
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = "";
+    chatSend(text);
+  }
+});
+
+/* keep quiz keyboard shortcuts from firing while typing in chat */
+document.addEventListener("keydown", e => {
+  if (e.target.closest && e.target.closest(".chat-panel")) e.stopImmediatePropagation();
+}, true);
+
+chatConnect();
+renderChat();
+
 viewHome();
