@@ -18,6 +18,7 @@
           <button data-action="home" data-nav="home">Home</button>
           <button data-action="notes" data-mod="12" data-nav="notes">Notes</button>
         </nav>
+        <span class="presence" id="presence"></span>
         <div class="themes" role="group" aria-label="Color theme">
           <button class="swatch" data-theme-pick="matrix" title="Black & Green" aria-label="Black and green theme" style="--a:#070807;--b:#39e07a"></button>
           <button class="swatch" data-theme-pick="sand" title="Sand" aria-label="Sand theme" style="--a:#f6f1e9;--b:#c2603d"></button>
@@ -31,6 +32,7 @@
   <main id="app"></main>
   <div id="modal-root"></div>
   <div id="chat-root"></div>
+  <div id="notify-root" aria-live="polite"></div>
 
   <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
   <script src="script.js"></script>

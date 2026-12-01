@@ -1049,26 +1049,50 @@ function viewHome() {
   const best = store.get("best", {});
   const score = k => `<div class="row-score">${best[k] != null ? `<b>${best[k]}%</b>` : ""}</div>`;
 
-  const rows = [12, 13, 14].map(m => `
+  const mastered = new Set(store.get("mastered", []));
+  const prog = m => {
+    const qs = BANK.filter(q => m === "all" || q.m === m);
+    const done = qs.filter(q => mastered.has(q.id)).length;
+    return { done, total: qs.length, pct: Math.round((done / qs.length) * 100) };
+  };
+  const all = prog("all");
+  const level = all.pct >= 90 ? "Exam ready" : all.pct >= 70 ? "Proficient" : all.pct >= 40 ? "Developing" : all.pct > 0 ? "Beginner" : "Not started";
+
+  const rows = [12, 13, 14].map(m => { const p = prog(m); return `
     <article class="row">
       <div class="row-num">${m}</div>
-      <div class="row-main"><h3>${esc(MODULES[m].title)}</h3></div>
+      <div class="row-main">
+        <h3>${esc(MODULES[m].title)}</h3>
+        <div class="mbar" title="${p.done} of ${p.total} questions mastered"><span style="width:${p.pct}%"></span></div>
+        <p class="row-sub">${p.done}/${p.total} mastered · ${p.pct}%</p>
+      </div>
       ${score(m)}
       <div class="row-actions">
         <button class="link" data-action="notes" data-mod="${m}">Notes</button>
         <button class="link" data-action="flash" data-mod="${m}">Flashcards</button>
         <button class="btn btn-primary" data-action="setup" data-mod="${m}">Start</button>
       </div>
-    </article>`).join("");
+    </article>`; }).join("");
 
   app.innerHTML = `
   <section class="view home">
     <h1>Modules 12–14</h1>
-    <div class="sticker-banner">
-      <div class="sticker-badge">${STICKER_SVG}</div>
-      <div class="sticker-text">
-        <b>Win a sticker for every correct answer!</b>
-        <span>You have <strong>${store.get("stickers", 0)}</strong> sticker${store.get("stickers", 0) === 1 ? "" : "s"} so far</span>
+    <div class="stats">
+      <div class="stat-card mastery">
+        <div class="stat-top"><span class="stat-label">Overall mastery</span><span class="level">${level}</span></div>
+        <div class="stat-num">${all.pct}<small>%</small></div>
+        <div class="mbar big"><span style="width:${all.pct}%"></span></div>
+        <p class="stat-sub">${all.done} of ${all.total} questions answered correctly at least once</p>
+      </div>
+      <div class="stat-card sticker-card">
+        <span class="stat-label"><span class="sticker-mini">${STICKER_SVG}</span>Stickers won</span>
+        <div class="stat-num">${store.get("stickers", 0)}</div>
+        <p class="stat-sub"><b>Win a sticker</b> for every correct answer!</p>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label"><span class="pdot live-dot"></span>Reviewing now</span>
+        <div class="stat-num" id="presence-big">–</div>
+        <p class="stat-sub">People online</p>
       </div>
     </div>
     <div class="list">${rows}</div>
@@ -1086,6 +1110,7 @@ function viewHome() {
     </div>
   </section>`;
   scrollTop();
+  if (typeof renderPresence === "function") renderPresence();
 }
 
 /* ---------------------------------------------------------
@@ -1269,9 +1294,14 @@ const STICKER_SVG = `<svg class="sticker-ico" viewBox="0 0 24 24" aria-hidden="t
 
 function addStickers(n) { store.set("stickers", store.get("stickers", 0) + n); }
 
+function markMastered(ids) {
+  const set = new Set(store.get("mastered", []));
+  ids.forEach(id => set.add(id));
+  store.set("mastered", [...set]);
+}
 function lockAnswer(i) {
   S.locked[i] = true;
-  if (sameSet(S.ans[i], S.qs[i].a)) { addStickers(1); S.earned = (S.earned || 0) + 1; S.justWon = i; }
+  if (sameSet(S.ans[i], S.qs[i].a)) { addStickers(1); S.earned = (S.earned || 0) + 1; S.justWon = i; markMastered([S.qs[i].id]); }
 }
 
 function pick(oi) {
@@ -1322,7 +1352,7 @@ function finish() {
   S.time = elapsed();
   S.score = S.qs.filter((q, i) => sameSet(S.ans[i], q.a)).length;
   S.pct = Math.round((S.score / S.qs.length) * 100);
-  if (S.mode === "exam" && S.score) { addStickers(S.score); S.earned = S.score; }
+  if (S.mode === "exam" && S.score) { addStickers(S.score); S.earned = S.score; markMastered(S.qs.filter((q, k) => sameSet(S.ans[k], q.a)).map(q => q.id)); }
   if (["12", "13", "14", "all"].includes(S.key)) {
     const best = store.get("best", {});
     if (best[S.key] == null || S.pct > best[S.key]) best[S.key] = S.pct;
@@ -1564,97 +1594,274 @@ const THEMES = ["matrix", "sand", "rose", "mono"];
 const savedTheme = store.get("theme", "matrix");
 applyTheme(THEMES.includes(savedTheme) ? savedTheme : "matrix");
 
+
 /* ---------------------------------------------------------
-   LIVE CHAT (needs: node server.js)
+   LIVE CHAT · PRESENCE · NOTIFICATIONS
+   Realtime via a public MQTT-over-WebSocket broker, so it
+   works on static hosting (Vercel) with no server.
    --------------------------------------------------------- */
-const CHAT = { open: false, msgs: [], online: 0, es: null, status: "idle", unread: 0 };
-
-function chatName() { return store.get("chatName", ""); }
-
-/* Realtime via a public MQTT-over-WebSocket broker — works on static hosting (Vercel). */
-const CHAT_TOPIC = "networkslastdance/nw2-review/chat/v1";
+const CHAT_TOPIC = "networkslastdance/nw2-review/chat/v2";
 const CHAT_BROKERS = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt"];
-const CHAT_ID = Math.random().toString(36).slice(2, 10);
-const seenIds = new Set();
-const peers = new Map(); // cid -> last seen ms
+const REACTIONS = ["👍", "😂", "❤️", "😮", "😢", "🔥"];
 
-function chatSave() { store.set("chatMsgs", CHAT.msgs.slice(-100)); }
-function chatAdd(m, fromSync) {
-  if (!m || !m.id || seenIds.has(m.id)) return false;
-  if (typeof m.name !== "string" || typeof m.text !== "string") return false;
-  seenIds.add(m.id);
-  CHAT.msgs.push({ id: m.id, name: m.name.slice(0, 24), text: m.text.slice(0, 300), at: Number(m.at) || Date.now() });
+// persistent identity for this browser (used for avatars + reactions)
+const ME = (() => { let id = store.get("chatId", ""); if (!id) { id = Math.random().toString(36).slice(2, 12); store.set("chatId", id); } return id; })();
+const CONN = Math.random().toString(36).slice(2, 8); // per-tab connection id
+
+const CHAT = {
+  open: false, msgs: [], status: "idle", unread: 0, client: null,
+  editing: false, pickFor: null, draftAvatar: undefined, lightbox: null
+};
+const seen = new Set();
+const peers = new Map();   // conn -> last seen
+const people = store.get("chatPeople", {}); // cid -> { name, av }
+
+const chatName = () => store.get("chatName", "");
+const chatAvatar = () => store.get("chatAvatar", "");
+
+/* ---------- helpers ---------- */
+function initials(n) { return (n || "?").trim().split(/\s+/).map(w => w[0]).slice(0, 2).join("").toUpperCase(); }
+function hue(s) { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
+function avatarHTML(cid, name, size = 30) {
+  const p = cid === ME ? { av: chatAvatar() } : (people[cid] || {});
+  if (p.av) return `<img class="av" src="${p.av}" alt="" style="width:${size}px;height:${size}px">`;
+  return `<span class="av av-fallback" style="width:${size}px;height:${size}px;--h:${hue(cid || name)}">${esc(initials(name))}</span>`;
+}
+function safeImg(s) { return typeof s === "string" && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s) ? s : ""; }
+function fmtClock(t) { return new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); }
+
+function compressImage(file, max, quality) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const s = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        resolve(c.toDataURL("image/jpeg", quality));
+      };
+      img.onerror = reject; img.src = r.result;
+    };
+    r.onerror = reject; r.readAsDataURL(file);
+  });
+}
+function squareAvatar(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const s = Math.min(img.width, img.height), c = document.createElement("canvas");
+        c.width = c.height = 72;
+        c.getContext("2d").drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 72, 72);
+        resolve(c.toDataURL("image/jpeg", 0.7));
+      };
+      img.onerror = reject; img.src = r.result;
+    };
+    r.onerror = reject; r.readAsDataURL(file);
+  });
+}
+
+/* ---------- message store ---------- */
+function chatSave() {
+  store.set("chatPeople", people);
+  try { localStorage.setItem("srwe:chatMsgs", JSON.stringify(CHAT.msgs.slice(-80))); }
+  catch (_) { try { localStorage.setItem("srwe:chatMsgs", JSON.stringify(CHAT.msgs.slice(-80).map(m => ({ ...m, img: "" })))); } catch (__) {} }
+}
+function normMsg(m) {
+  if (!m || typeof m.id !== "string" || typeof m.name !== "string") return null;
+  const r = {};
+  if (m.r && typeof m.r === "object") for (const e of REACTIONS) if (Array.isArray(m.r[e])) r[e] = m.r[e].filter(x => typeof x === "string").slice(0, 200);
+  return { id: m.id.slice(0, 40), cid: String(m.cid || "").slice(0, 20), name: m.name.slice(0, 24), text: String(m.text || "").slice(0, 300), img: safeImg(m.img), at: Number(m.at) || Date.now(), r };
+}
+function chatAdd(raw, quiet) {
+  const m = normMsg(raw);
+  if (!m || (!m.text && !m.img)) return false;
+  if (seen.has(m.id)) {
+    // merge reactions from history sync
+    const ex = CHAT.msgs.find(x => x.id === m.id);
+    if (ex) for (const e in m.r) ex.r[e] = [...new Set([...(ex.r[e] || []), ...m.r[e]])];
+    return false;
+  }
+  seen.add(m.id);
+  CHAT.msgs.push(m);
   CHAT.msgs.sort((a, b) => a.at - b.at);
   if (CHAT.msgs.length > 100) CHAT.msgs.splice(0, CHAT.msgs.length - 100);
-  if (!fromSync && !CHAT.open && m.name !== chatName()) CHAT.unread++;
+  if (!quiet && m.cid !== ME) notify(m);
   return true;
 }
-function chatPub(obj) {
-  if (CHAT.es && CHAT.es.connected) CHAT.es.publish(CHAT_TOPIC, JSON.stringify(obj));
-}
-function countOnline() {
+
+/* ---------- networking ---------- */
+function pub(obj) { if (CHAT.client && CHAT.client.connected) CHAT.client.publish(CHAT_TOPIC, JSON.stringify({ ...obj, conn: CONN, cid: ME })); }
+function hello() { if (chatName()) pub({ t: "hi", name: chatName(), av: chatAvatar() }); else pub({ t: "hi" }); }
+function onlineCount() {
   const now = Date.now();
   for (const [k, t] of peers) if (now - t > 45000) peers.delete(k);
-  CHAT.online = peers.size + 1;
+  return CHAT.status === "live" ? peers.size + 1 : 0;
 }
 
-function chatConnect(brokerIdx = 0) {
-  if (CHAT.es) return;
-  if (typeof mqtt === "undefined") { CHAT.status = "offline"; renderChat(); return; }
-  store.get("chatMsgs", []).forEach(m => chatAdd(m, true));
+function chatConnect(i = 0) {
+  if (CHAT.client) return;
+  if (typeof mqtt === "undefined") { CHAT.status = "offline"; renderChat(); renderPresence(); return; }
+  if (i === 0) (store.get("chatMsgs", []) || []).forEach(m => chatAdd(m, true));
   CHAT.status = "connecting";
-  const client = mqtt.connect(CHAT_BROKERS[brokerIdx], {
-    clientId: "nw2_" + CHAT_ID, clean: true, reconnectPeriod: 3000, connectTimeout: 8000, keepalive: 30
-  });
-  CHAT.es = client;
-  let everConnected = false;
+  const client = mqtt.connect(CHAT_BROKERS[i], { clientId: "nw2_" + ME + "_" + CONN, clean: true, reconnectPeriod: 3000, connectTimeout: 8000, keepalive: 30 });
+  CHAT.client = client;
+  let ok = false;
 
   client.on("connect", () => {
-    everConnected = true;
-    CHAT.status = "live";
-    client.subscribe(CHAT_TOPIC, () => {
-      chatPub({ t: "ping", cid: CHAT_ID });
-      chatPub({ t: "sync-req", cid: CHAT_ID });
-    });
-    countOnline(); renderChat(true);
+    ok = true; CHAT.status = "live";
+    client.subscribe(CHAT_TOPIC, () => { hello(); pub({ t: "sync-req" }); });
+    renderChat(true); renderPresence();
   });
-  client.on("message", (_topic, payload) => {
+  client.on("message", (_t, payload) => {
     let d; try { d = JSON.parse(payload.toString()); } catch (_) { return; }
-    if (!d || d.cid === CHAT_ID) return;
-    if (d.cid) peers.set(d.cid, Date.now());
-    if (d.t === "msg") { if (chatAdd(d.m)) { chatSave(); renderChat(true); } }
-    else if (d.t === "sync-req") {
-      // reply with recent history (small random delay so not everyone answers at once)
-      setTimeout(() => chatPub({ t: "sync", cid: CHAT_ID, to: d.cid, msgs: CHAT.msgs.slice(-50) }), 200 + Math.random() * 800);
-    } else if (d.t === "sync" && d.to === CHAT_ID && Array.isArray(d.msgs)) {
-      let added = false; d.msgs.forEach(m => { if (chatAdd(m, true)) added = true; });
-      if (added) { chatSave(); renderChat(true); }
-    } else if (d.t === "bye") peers.delete(d.cid);
-    countOnline(); renderChat();
-  });
-  client.on("reconnect", () => { CHAT.status = "connecting"; renderChat(); });
-  client.on("offline", () => { CHAT.status = "connecting"; renderChat(); });
-  client.on("error", () => {});
-  // fall back to the next broker if the first one never connects
-  setTimeout(() => {
-    if (!everConnected && brokerIdx + 1 < CHAT_BROKERS.length) {
-      client.end(true); CHAT.es = null; chatConnect(brokerIdx + 1);
+    if (!d || d.conn === CONN) return;
+    if (d.conn) peers.set(d.conn, Date.now());
+    if (d.cid && typeof d.name === "string") {
+      people[d.cid] = { name: d.name.slice(0, 24), av: safeImg(d.av) || (people[d.cid] || {}).av || "" };
     }
-  }, 9000);
+    switch (d.t) {
+      case "msg": if (chatAdd(d.m)) { chatSave(); renderChat(true); } break;
+      case "react": applyReact(d.mid, d.e, d.cid, d.on); chatSave(); renderChat(); break;
+      case "sync-req": setTimeout(() => pub({ t: "sync", to: d.conn, msgs: CHAT.msgs.slice(-40), people }), 200 + Math.random() * 900); break;
+      case "sync":
+        if (d.to === CONN) {
+          if (d.people && typeof d.people === "object") for (const k in d.people) {
+            const p = d.people[k]; if (p && typeof p.name === "string" && !people[k]) people[k] = { name: p.name.slice(0, 24), av: safeImg(p.av) };
+          }
+          let added = false; (d.msgs || []).forEach(m => { if (chatAdd(m, true)) added = true; });
+          chatSave(); if (added) renderChat(true);
+        }
+        break;
+      case "bye": peers.delete(d.conn); break;
+    }
+    renderPresence(); if (CHAT.open) renderChatHead();
+  });
+  client.on("reconnect", () => { CHAT.status = "connecting"; renderChat(); renderPresence(); });
+  client.on("offline", () => { CHAT.status = "connecting"; renderChat(); renderPresence(); });
+  client.on("error", () => {});
+  setTimeout(() => { if (!ok && i + 1 < CHAT_BROKERS.length) { client.end(true); CHAT.client = null; chatConnect(i + 1); } }, 9000);
+}
+setInterval(() => { hello(); renderPresence(); if (CHAT.open) renderChatHead(); }, 15000);
+window.addEventListener("beforeunload", () => pub({ t: "bye" }));
+
+function sendMsg(text, img) {
+  const m = { id: ME + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), cid: ME, name: chatName(), text: text || "", img: img || "", at: Date.now(), r: {} };
+  chatAdd(m, true); chatSave(); renderChat(true);
+  pub({ t: "msg", name: chatName(), av: chatAvatar(), m });
+}
+function applyReact(mid, e, who, on) {
+  const m = CHAT.msgs.find(x => x.id === mid);
+  if (!m || !REACTIONS.includes(e) || typeof who !== "string") return;
+  const list = new Set(m.r[e] || []);
+  on ? list.add(who) : list.delete(who);
+  m.r[e] = [...list];
+  if (!m.r[e].length) delete m.r[e];
+}
+function toggleReact(mid, e) {
+  const m = CHAT.msgs.find(x => x.id === mid); if (!m) return;
+  const on = !(m.r[e] || []).includes(ME);
+  applyReact(mid, e, ME, on); chatSave(); CHAT.pickFor = null; renderChat();
+  pub({ t: "react", name: chatName(), av: chatAvatar(), mid, e, on });
 }
 
-setInterval(() => { chatPub({ t: "ping", cid: CHAT_ID }); countOnline(); renderChat(); }, 15000);
-window.addEventListener("beforeunload", () => chatPub({ t: "bye", cid: CHAT_ID }));
+/* ---------- notifications (work during quizzes/exams too) ---------- */
+function notify(m) {
+  const preview = m.img && !m.text ? "Sent a photo" : m.text;
+  if (!CHAT.open || document.hidden) CHAT.unread++;
+  if (document.hidden && "Notification" in window && Notification.permission === "granted") {
+    try { const n = new Notification(m.name, { body: preview, tag: "nw2-chat", icon: (people[m.cid] || {}).av || undefined }); n.onclick = () => { window.focus(); openChat(); n.close(); }; } catch (_) {}
+  }
+  if (!CHAT.open) showToast(m, preview);
+  if (!document.hidden && !CHAT.open) ping();
+}
+let audioCtx = null;
+function ping() {
+  try {
+    audioCtx ||= new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = "sine"; o.frequency.value = 880; g.gain.value = 0.0001;
+    o.connect(g); g.connect(audioCtx.destination); o.start();
+    g.gain.exponentialRampToValueAtTime(0.08, audioCtx.currentTime + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.25);
+    o.stop(audioCtx.currentTime + 0.3);
+  } catch (_) {}
+}
+function showToast(m, preview) {
+  const root = $("#notify-root");
+  const el = document.createElement("button");
+  el.className = "toast-msg";
+  el.dataset.chat = "open";
+  el.innerHTML = `${avatarHTML(m.cid, m.name, 36)}<span class="toast-body"><b>${esc(m.name)}</b><span>${esc(preview).slice(0, 120)}</span></span>`;
+  root.prepend(el);
+  while (root.children.length > 3) root.lastChild.remove();
+  setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 300); }, 5000);
+}
+function openChat() { CHAT.open = true; CHAT.unread = 0; $("#notify-root").innerHTML = ""; renderChat(true); }
 
-function chatSend(text) {
-  const m = { id: CHAT_ID + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: chatName(), text, at: Date.now() };
-  chatAdd(m); chatSave(); renderChat(true);
-  chatPub({ t: "msg", cid: CHAT_ID, m });
+/* ---------- live presence (topbar) ---------- */
+function renderPresence() {
+  const el = $("#presence");
+  if (!el) return;
+  const n = onlineCount();
+  el.className = "presence " + (CHAT.status === "live" ? "on" : "");
+  el.innerHTML = CHAT.status === "live"
+    ? `<span class="pdot"></span><b>${n}</b>&nbsp;online`
+    : CHAT.status === "offline" ? `<span class="pdot"></span>Offline` : `<span class="pdot"></span>Connecting…`;
+  const big = $("#presence-big");
+  if (big) big.textContent = CHAT.status === "live" ? n : "–";
 }
 
-function fmtClock(t) {
-  const d = new Date(t);
-  return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+/* ---------- chat UI ---------- */
+function renderChatHead() {
+  const h = $("#chat-status"); if (!h) return;
+  h.innerHTML = CHAT.status === "live" ? `<span class="dot live"></span>${onlineCount()} online`
+    : CHAT.status === "offline" ? `<span class="dot"></span>Offline` : `<span class="dot"></span>Connecting…`;
+}
+
+function profileForm() {
+  const av = CHAT.draftAvatar !== undefined ? CHAT.draftAvatar : chatAvatar();
+  const name = chatName();
+  return `<form class="chat-profile" data-chat-form="profile">
+    <b>${name ? "Edit profile" : "Join the chat"}</b>
+    <label class="av-pick" title="Add a profile photo (optional)">
+      ${av ? `<img src="${av}" alt="">` : `<span class="av-empty"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>`}
+      <input type="file" accept="image/*" id="av-file" hidden>
+    </label>
+    <span class="av-hint">Profile photo (optional)${av ? ` · <button type="button" class="link" data-chat="clear-av">Remove</button>` : ""}</span>
+    <input id="chat-name-input" maxlength="24" autocomplete="off" placeholder="Your name" value="${esc(name)}" required>
+    <button class="btn btn-primary" type="submit">${name ? "Save" : "Join chat"}</button>
+    ${name ? `<button type="button" class="btn" data-chat="cancel-edit">Cancel</button>` : ""}
+  </form>`;
+}
+
+function messageHTML(m, prev) {
+  const mine = m.cid === ME;
+  const grouped = prev && prev.cid === m.cid && m.at - prev.at < 120000;
+  const reacts = Object.entries(m.r || {}).filter(([, v]) => v.length).map(([e, v]) =>
+    `<button class="rchip ${v.includes(ME) ? "me" : ""}" data-chat="react" data-mid="${esc(m.id)}" data-e="${e}">${e} ${v.length}</button>`).join("");
+  const picker = CHAT.pickFor === m.id ? `<div class="rpicker">${REACTIONS.map(e => `<button data-chat="react" data-mid="${esc(m.id)}" data-e="${e}">${e}</button>`).join("")}</div>` : "";
+  return `<li class="msg ${mine ? "mine" : ""} ${grouped ? "grouped" : ""}">
+    ${!mine ? `<span class="msg-av">${grouped ? "" : avatarHTML(m.cid, m.name)}</span>` : ""}
+    <div class="msg-col">
+      ${!mine && !grouped ? `<span class="msg-name">${esc(m.name)}</span>` : ""}
+      <div class="bubble-row">
+        <div class="bubble ${m.img && !m.text ? "only-img" : ""}">
+          ${m.img ? `<img class="msg-img" src="${m.img}" alt="Photo from ${esc(m.name)}" data-chat="zoom" data-mid="${esc(m.id)}">` : ""}
+          ${m.text ? `<span>${esc(m.text)}</span>` : ""}
+        </div>
+        <button class="react-btn" data-chat="pick" data-mid="${esc(m.id)}" aria-label="React">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/></svg>
+        </button>
+      </div>
+      ${picker}
+      ${reacts ? `<div class="rchips">${reacts}</div>` : ""}
+      <span class="msg-time">${fmtClock(m.at)}</span>
+    </div>
+  </li>`;
 }
 
 function renderChat(scroll) {
@@ -1663,103 +1870,127 @@ function renderChat(scroll) {
   const name = chatName();
   const badge = CHAT.unread ? `<span class="chat-unread">${CHAT.unread > 9 ? "9+" : CHAT.unread}</span>` : "";
   const fab = `<button class="chat-fab" data-chat="toggle" aria-label="${CHAT.open ? "Close chat" : "Open chat"}">
-      ${CHAT.open
-        ? `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>`
-        : `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>`}
-      ${badge}
-    </button>`;
+    ${CHAT.open
+      ? `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>`
+      : `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>`}
+    ${badge}</button>`;
 
-  if (!CHAT.open) { root.innerHTML = fab; return; }
+  const lightbox = CHAT.lightbox ? `<div class="lightbox" data-chat="close-zoom"><img src="${CHAT.lightbox}" alt=""></div>` : "";
+  if (!CHAT.open) { root.innerHTML = fab + lightbox; return; }
 
   let body;
   if (CHAT.status === "offline") {
-    body = `<div class="chat-empty">
-      <b>Chat couldn't load</b>
-      <p>Check your internet connection, then refresh the page.</p>
-    </div>`;
-  } else if (!name) {
-    body = `<form class="chat-name" data-chat-form="name">
-      <b>Enter your name to join</b>
-      <input id="chat-name-input" maxlength="24" autocomplete="off" placeholder="Your name" required>
-      <button class="btn btn-primary" type="submit">Join chat</button>
-    </form>`;
+    body = `<div class="chat-empty"><b>Chat couldn't load</b><p>Check your internet connection, then refresh the page.</p></div>`;
+  } else if (!name || CHAT.editing) {
+    body = profileForm();
   } else {
-    const list = CHAT.msgs.map(m => {
-      const mine = m.name === name;
-      return `<li class="msg ${mine ? "mine" : ""}">
-        ${mine ? "" : `<span class="msg-name">${esc(m.name)}</span>`}
-        <span class="bubble">${esc(m.text)}</span>
-        <span class="msg-time">${fmtClock(m.at)}</span>
-      </li>`;
-    }).join("") || `<li class="chat-hint">No messages yet. Say hi!</li>`;
+    const list = CHAT.msgs.map((m, k) => messageHTML(m, CHAT.msgs[k - 1])).join("") || `<li class="chat-hint">No messages yet. Say hi!</li>`;
+    const live = CHAT.status === "live";
     body = `<ul class="chat-list" id="chat-list">${list}</ul>
       <form class="chat-input" data-chat-form="send">
-        <input id="chat-text" maxlength="300" autocomplete="off" placeholder="Message as ${esc(name)}" ${CHAT.status === "live" ? "" : "disabled"}>
-        <button class="btn btn-primary" type="submit" aria-label="Send" ${CHAT.status === "live" ? "" : "disabled"}>
+        <label class="attach" title="Send a photo" aria-label="Send a photo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>
+          <input type="file" accept="image/*" id="img-file" hidden ${live ? "" : "disabled"}>
+        </label>
+        <input id="chat-text" maxlength="300" autocomplete="off" placeholder="Message" ${live ? "" : "disabled"}>
+        <button class="btn btn-primary" type="submit" aria-label="Send" ${live ? "" : "disabled"}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </button>
       </form>`;
   }
 
-  const status = CHAT.status === "live" ? `<span class="dot live"></span>${CHAT.online} online`
-    : CHAT.status === "offline" ? `<span class="dot"></span>Offline`
-    : `<span class="dot"></span>Connecting…`;
-
+  const prevList = $("#chat-list");
+  const nearBottom = !prevList || prevList.scrollHeight - prevList.scrollTop - prevList.clientHeight < 80;
+  const prevTop = prevList ? prevList.scrollTop : 0;
   const keep = document.activeElement && document.activeElement.id === "chat-text" ? $("#chat-text").value : null;
+  const keepName = document.activeElement && document.activeElement.id === "chat-name-input" ? $("#chat-name-input").value : null;
 
   root.innerHTML = `
     <section class="chat-panel" aria-label="Live chat">
       <header class="chat-head">
-        <div><b>Live chat</b><span class="chat-status">${status}</span></div>
-        ${name ? `<button class="link" data-chat="rename">${esc(name)} · change</button>` : ""}
+        <div><b>Live chat</b><span class="chat-status" id="chat-status"></span></div>
+        ${name && !CHAT.editing ? `<button class="me-chip" data-chat="edit" title="Edit profile">${avatarHTML(ME, name, 26)}<span>${esc(name)}</span></button>` : ""}
+        ${"Notification" in window && Notification.permission === "default" && name ? `<button class="link bell" data-chat="perm" title="Get notified when the tab is in the background">Enable alerts</button>` : ""}
       </header>
       ${body}
     </section>
-    ${fab}`;
+    ${fab}${lightbox}`;
+  renderChatHead();
 
   if (keep !== null && $("#chat-text")) { const t = $("#chat-text"); t.value = keep; t.focus(); }
+  if (keepName !== null && $("#chat-name-input")) { const t = $("#chat-name-input"); t.value = keepName; t.focus(); }
   const list = $("#chat-list");
-  if (list && (scroll || true)) list.scrollTop = list.scrollHeight;
-  if (!name && $("#chat-name-input") && document.activeElement?.id !== "chat-name-input") $("#chat-name-input").focus();
+  if (list) {
+    const toBottom = (scroll && nearBottom) || !prevList;
+    list.scrollTop = toBottom ? list.scrollHeight : prevTop;
+    if (toBottom) list.querySelectorAll("img").forEach(im => { if (!im.complete) im.addEventListener("load", () => { list.scrollTop = list.scrollHeight; }, { once: true }); });
+  }
 }
 
+/* ---------- events ---------- */
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-chat]");
-  if (!b) return;
-  if (b.dataset.chat === "toggle") {
-    CHAT.open = !CHAT.open;
-    if (CHAT.open) { CHAT.unread = 0; chatConnect(); }
-    renderChat(true);
-    if (CHAT.open && $("#chat-text")) $("#chat-text").focus();
+  if (!b) { if (CHAT.pickFor && !e.target.closest(".rpicker")) { CHAT.pickFor = null; renderChat(); } return; }
+  const a = b.dataset.chat;
+  if (a === "toggle") { CHAT.open ? (CHAT.open = false, renderChat()) : openChat(); if (CHAT.open && $("#chat-text")) $("#chat-text").focus(); }
+  else if (a === "open") { openChat(); }
+  else if (a === "edit") { CHAT.editing = true; CHAT.draftAvatar = undefined; renderChat(); }
+  else if (a === "cancel-edit") { CHAT.editing = false; CHAT.draftAvatar = undefined; renderChat(true); }
+  else if (a === "clear-av") { e.preventDefault(); CHAT.draftAvatar = ""; renderChat(); }
+  else if (a === "pick") { CHAT.pickFor = CHAT.pickFor === b.dataset.mid ? null : b.dataset.mid; renderChat(); }
+  else if (a === "react") { toggleReact(b.dataset.mid, b.dataset.e); }
+  else if (a === "zoom") { const m = CHAT.msgs.find(x => x.id === b.dataset.mid); if (m) { CHAT.lightbox = m.img; renderChat(); } }
+  else if (a === "close-zoom") { CHAT.lightbox = null; renderChat(); }
+  else if (a === "perm") { Notification.requestPermission().then(() => renderChat()); }
+});
+
+document.addEventListener("change", async e => {
+  if (e.target.id === "av-file" && e.target.files[0]) {
+    try { CHAT.draftAvatar = await squareAvatar(e.target.files[0]); } catch (_) {}
+    const keepName = $("#chat-name-input") ? $("#chat-name-input").value : "";
+    renderChat(); if ($("#chat-name-input")) $("#chat-name-input").value = keepName;
   }
-  if (b.dataset.chat === "rename") { store.set("chatName", ""); renderChat(); }
+  if (e.target.id === "img-file" && e.target.files[0]) {
+    const f = e.target.files[0];
+    try {
+      let data = await compressImage(f, 720, 0.65);
+      if (data.length > 180000) data = await compressImage(f, 520, 0.55);
+      sendMsg($("#chat-text") ? $("#chat-text").value.trim() : "", data);
+      if ($("#chat-text")) $("#chat-text").value = "";
+    } catch (_) {}
+  }
 });
 
 document.addEventListener("submit", e => {
   const f = e.target.closest("[data-chat-form]");
   if (!f) return;
   e.preventDefault();
-  if (f.dataset.chatForm === "name") {
+  if (f.dataset.chatForm === "profile") {
     const v = $("#chat-name-input").value.trim().slice(0, 24);
     if (!v) return;
     store.set("chatName", v);
-    renderChat(true);
-    $("#chat-text") && $("#chat-text").focus();
+    if (CHAT.draftAvatar !== undefined) store.set("chatAvatar", CHAT.draftAvatar);
+    CHAT.editing = false; CHAT.draftAvatar = undefined;
+    hello(); renderChat(true);
+    if ($("#chat-text")) $("#chat-text").focus();
   } else {
     const input = $("#chat-text");
     const text = input.value.trim();
     if (!text) return;
     input.value = "";
-    chatSend(text);
+    sendMsg(text, "");
   }
 });
 
-/* keep quiz keyboard shortcuts from firing while typing in chat */
 document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && CHAT.lightbox) { CHAT.lightbox = null; renderChat(); e.stopImmediatePropagation(); return; }
   if (e.target.closest && e.target.closest(".chat-panel")) e.stopImmediatePropagation();
 }, true);
 
+document.addEventListener("visibilitychange", () => { if (!document.hidden && CHAT.open) { CHAT.unread = 0; renderChat(); } });
+
 chatConnect();
 renderChat();
+renderPresence();
 
 viewHome();
