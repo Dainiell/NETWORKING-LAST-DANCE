@@ -320,7 +320,7 @@ body { transition: background-color .25s, color .25s; }
 @media (max-width: 520px) { .nav button { padding: 6px 8px; } .themes { padding-left: 10px; gap: 4px; } .topbar-right { gap: 8px; } }
 
 /* wall of fame */
-.wall { display: grid; grid-template-columns: repeat(7, 1fr); gap: 14px; padding: 8px 4px 0; }
+.wall { display: grid; grid-template-columns: repeat(8, 1fr); gap: 12px; padding: 8px 4px 0; }
 .pic { margin: 0; padding: 6px 6px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; transform: rotate(var(--r)); transition: transform .25s cubic-bezier(.2,1.4,.4,1), box-shadow .25s; box-shadow: 0 6px 16px -10px var(--shade); }
 .pic img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: center 30%; border-radius: 3px; }
 .pic:hover { transform: rotate(0) scale(1.12); z-index: 2; position: relative; box-shadow: 0 14px 30px -12px var(--shade); }
