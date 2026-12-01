@@ -793,165 +793,555 @@ Object.keys(RAW).forEach(m => {
    --------------------------------------------------------- */
 const NOTES = {
   12: [
+    ["12.1", "Benefits of Wireless", `
+      <ul>
+        <li>A <b>WLAN (Wireless LAN)</b> is the wireless network you use at home, in offices and on campus.</li>
+        <li>WLANs give <b>mobility</b> — you can move around and stay connected.</li>
+        <li>Wireless setups <b>adapt quickly</b> to changing needs and new technology.</li>
+      </ul>`],
     ["12.1", "Types of Wireless Networks", `
       <div class="tbl-wrap"><table class="tbl">
-        <tr><th>Type</th><th>Range</th><th>Standard / Notes</th></tr>
-        <tr><td>WPAN</td><td>20–30 ft (6–9 m)</td><td>IEEE 802.15, 2.4 GHz · Bluetooth, Zigbee</td></tr>
-        <tr><td>WLAN</td><td>~300 ft</td><td>IEEE 802.11 · 2.4 or 5 GHz</td></tr>
-        <tr><td>WMAN</td><td>City / district</td><td>Licensed frequencies</td></tr>
-        <tr><td>WWAN</td><td>National / global</td><td>Licensed frequencies</td></tr>
+        <tr><th>Type</th><th>Size / range</th><th>Standard & frequency</th><th>Example</th></tr>
+        <tr><td>WPAN</td><td>Short: 20–30 ft (6–9 m), low power</td><td>IEEE 802.15 · 2.4 GHz</td><td>Bluetooth, Zigbee</td></tr>
+        <tr><td>WLAN</td><td>Medium: up to ~300 ft</td><td>IEEE 802.11 · 2.4 or 5 GHz</td><td>Wi-Fi at home/school</td></tr>
+        <tr><td>WMAN</td><td>Large: a city or district</td><td>Licensed frequencies</td><td>City-wide network</td></tr>
+        <tr><td>WWAN</td><td>Very large: national or global</td><td>Licensed frequencies</td><td>Mobile networks</td></tr>
       </table></div>
-      <ul style="margin-top:12px">
-        <li><b>Bluetooth</b> up to 300 ft (100 m) · <b>BLE</b> = mesh · <b>BR/EDR</b> = point-to-point, audio streaming</li>
-        <li><b>WiMAX</b> = IEEE 802.16, up to 30 miles (50 km)</li>
-        <li><b>Cellular</b>: GSM (international), CDMA (mainly US) · <b>Satellite</b>: geostationary, clear line of sight, rural</li>
+      <p class="tip"><b>Easy way to remember:</b> P → M → W gets bigger: Personal (you) → Local (building) → Metropolitan (city) → Wide (country/world).</p>`],
+    ["12.1", "Wireless Technologies", `
+      <ul>
+        <li><b>Bluetooth</b> — IEEE WPAN standard for <b>pairing devices</b>, up to 300 ft (100 m).
+          <ul>
+            <li><b>Bluetooth Low Energy (BLE)</b> — supports <b>mesh</b> topology for large-scale networks of devices.</li>
+            <li><b>Bluetooth BR/EDR</b> (Basic Rate/Enhanced Rate) — <b>point-to-point</b>, optimized for <b>audio streaming</b>.</li>
+          </ul></li>
+        <li><b>WiMAX</b> (Worldwide Interoperability for Microwave Access) — an alternative to wired broadband internet. <b>IEEE 802.16</b>, up to <b>30 miles (50 km)</b>.</li>
+        <li><b>Cellular broadband</b> — carries <b>voice and data</b> for phones, cars, tablets, laptops.
+          <ul><li><b>GSM</b> (Global System of Mobile) — internationally recognized.</li><li><b>CDMA</b> (Code Division Multiple Access) — mainly used in the US.</li></ul></li>
+        <li><b>Satellite broadband</b> — uses a directional dish aimed at a satellite in <b>geostationary orbit</b>. Needs a <b>clear line of sight</b>. Used in <b>rural areas</b> without cable or DSL.</li>
       </ul>`],
     ["12.1", "802.11 Standards", `
+      <p>802.11 standards define <b>how radio frequencies are used</b> for wireless links.</p>
       <div class="tbl-wrap"><table class="tbl">
-        <tr><th>Standard</th><th>Band</th><th>Key facts</th></tr>
-        <tr><td>802.11</td><td>2.4 GHz</td><td>Up to 2 Mb/s</td></tr>
-        <tr><td>802.11a</td><td>5 GHz</td><td>Up to 54 Mb/s · NOT interoperable with b/g</td></tr>
-        <tr><td>802.11b</td><td>2.4 GHz</td><td>Up to 11 Mb/s · longer range than a, penetrates buildings better</td></tr>
-        <tr><td>802.11g</td><td>2.4 GHz</td><td>Up to 54 Mb/s · backward compatible with b</td></tr>
-        <tr><td>802.11n</td><td>2.4 & 5 GHz</td><td>150–600 Mb/s · requires MIMO</td></tr>
-        <tr><td>802.11ac</td><td>5 GHz</td><td>450 Mb/s – 1.3 Gb/s · up to 8 antennas</td></tr>
-        <tr><td>802.11ax</td><td>2.4 & 5 GHz</td><td>High-Efficiency Wireless (HEW) · can use 1 & 7 GHz</td></tr>
-      </table></div>
-      <ul style="margin-top:12px">
-        <li><b>2.4 GHz (UHF)</b>: b/g/n/ax · <b>5 GHz (SHF)</b>: a/n/ac/ax</li>
-        <li><b>ITU</b> = radio spectrum & satellite orbits · <b>IEEE</b> = modulation, 802 LAN/MAN · <b>Wi-Fi Alliance</b> = vendor interoperability</li>
-      </ul>`],
-    ["12.2", "WLAN Components", `<ul>
-      <li>No integrated NIC → <b>USB wireless adapter</b></li>
-      <li>Home wireless router = <b>Access point + Switch + Router</b></li>
-      <li><b>Autonomous AP</b>: standalone, CLI/GUI, managed manually</li>
-      <li><b>Controller-based AP (LAP)</b>: uses <b>LWAPP</b> to talk to a <b>WLC</b>, auto-configured</li>
-      <li>Antennas: <b>Omnidirectional</b> (360°), <b>Directional</b> (Yagi, parabolic dish), <b>MIMO</b> (up to 8 antennas)</li>
-    </ul>`],
-    ["12.3", "WLAN Operation", `<ul>
-      <li><b>Ad hoc</b> = peer-to-peer, no AP · <b>Infrastructure</b> = uses AP · <b>Tethering</b> = phone personal hotspot</li>
-      <li><b>BSS</b> = single AP · <b>ESS</b> = 2+ BSSs joined by wired distribution system</li>
-      <li><b>CSMA/CA</b> (half-duplex, can't hear while sending): listen idle → <b>RTS</b> → <b>CTS</b> → (no CTS: wait random time) → transmit → ACK (no ACK = collision, restart)</li>
-      <li>Join: <b>Discover → Authenticate → Associate</b></li>
-      <li>Agree on: SSID, password, network mode, security mode, channel settings</li>
-      <li><b>Passive</b> = AP sends beacon frames · <b>Active</b> = client sends probe request (must know SSID)</li>
-    </ul>`],
-    ["12.4", "CAPWAP", `<ul>
-      <li>IEEE standard: lets a <b>WLC manage multiple APs and WLANs</b>; based on LWAPP + <b>DTLS</b></li>
-      <li>UDP ports <b>5246 & 5247</b> · IPv4 IP protocol <b>17</b>, IPv6 IP protocol <b>136</b></li>
-      <li><b>AP MAC</b>: beacons/probe responses, ACKs & retransmissions, frame queueing/prioritization, MAC encryption/decryption</li>
-      <li><b>WLC MAC</b>: authentication, association/re-association (roaming), frame translation, termination of 802.11 traffic on wired interface</li>
-      <li>DTLS: control channel <b>enabled by default</b>; data encryption <b>disabled by default</b> (needs DTLS license)</li>
-      <li><b>FlexConnect</b>: control APs over WAN · Connected mode (WLC reachable) / <b>Standalone</b> (WLC unreachable; local switching & auth)</li>
-    </ul>`],
-    ["12.5", "Channel Management", `<ul>
-      <li><b>DSSS</b> = 802.11b · <b>FHSS</b> = original 802.11 (hopping, synced) · <b>OFDM</b> = 802.11a/g/n/ac (sub-channels)</li>
-      <li>2.4 GHz: channels <b>22 MHz</b> wide, <b>5 MHz</b> apart · non-overlapping <b>1, 6, 11</b></li>
-      <li>5 GHz: <b>24 channels</b>, <b>20 MHz</b> apart · non-overlapping <b>36, 48, 60</b></li>
-      <li>Plan by: facility layout, number of bodies/devices, expected data rates, non-overlapping channels & transmit power</li>
-    </ul>`],
-    ["12.6", "WLAN Threats", `<ul>
-      <li>Threats: <b>interception of data, wireless intruders, DoS, rogue APs</b></li>
-      <li>DoS causes: misconfigured devices, malicious interference, accidental interference</li>
-      <li><b>Rogue AP</b>: unauthorized AP on corporate network · prevent with WLC rogue AP policies + monitoring</li>
-      <li><b>Evil twin</b> = MITM using rogue AP with same SSID · defeat by authenticating users / identifying legitimate devices</li>
-    </ul>`],
-    ["12.7", "Secure WLANs", `
-      <div class="tbl-wrap"><table class="tbl">
-        <tr><th>Method</th><th>Encryption</th><th>Notes</th></tr>
-        <tr><td>WEP</td><td>RC4, static key</td><td>Never use</td></tr>
-        <tr><td>WPA</td><td>TKIP</td><td>Key changes per packet</td></tr>
-        <tr><td>WPA2</td><td>AES (CCMP)</td><td>Strongest encryption</td></tr>
-        <tr><td>WPA3</td><td>—</td><td>Requires PMF, no legacy protocols</td></tr>
-      </table></div>
-      <ul style="margin-top:12px">
-        <li>Early features: <b>SSID cloaking</b> (disable beacon) & <b>MAC filtering</b></li>
-        <li><b>Open</b> auth = no password (use VPN) · <b>Shared key</b> = WEP/WPA/WPA2/WPA3</li>
-        <li><b>Personal</b> = PSK · <b>Enterprise</b> = RADIUS + 802.1X (EAP)</li>
-        <li>RADIUS: UDP <b>1812</b> auth, <b>1813</b> accounting (or 1645/1646) · shared key authenticates AP to RADIUS</li>
-        <li>WPA3: Personal = <b>SAE</b> · Enterprise = <b>192-bit</b> suite · Open = <b>OWE</b> · IoT = <b>DPP</b></li>
-      </ul>`]
-  ],
-  13: [
-    ["13.1", "Remote Site (Wireless Router)", `<ul>
-      <li>Integrated router: switch + internet (<b>WAN</b>) port + wireless · provides security, DHCP, NAT, QoS</li>
-      <li>First priority: <b>change default username/password</b> (default often <code>admin</code>)</li>
-      <li><b>Network setup</b>: log in → change admin password → log in with new password → change default DHCP IPv4 → renew IP → log in with new IP</li>
-      <li><b>Wireless setup</b>: view defaults → network mode (802.11 std) → SSID → channel (no overlap) → security mode → passphrase</li>
-      <li><b>Mesh</b>: beyond ~45 m indoors / 90 m outdoors · same settings, <b>different channels</b></li>
-      <li><b>NAT</b>: private → public, tracks source ports · <b>QoS</b>: voice/video over email/web</li>
-      <li><b>Port forwarding</b> = rule-based · <b>Port triggering</b> = temporary inbound when outbound port range used</li>
-    </ul>`],
-    ["13.2", "Basic WLAN on the WLC", `
-      <div class="tbl-wrap"><table class="tbl">
-        <tr><th>Device</th><th>Interface</th><th>IP</th></tr>
-        <tr><td>R1</td><td>F0/0</td><td>172.16.1.1/24</td></tr>
-        <tr><td>R1</td><td>F0/1.1</td><td>192.168.200.1/24</td></tr>
-        <tr><td>WLC</td><td>Management</td><td>192.168.200.254/24</td></tr>
-        <tr><td>AP1</td><td>Wired 0</td><td>192.168.200.3/24</td></tr>
-        <tr><td>PC-A</td><td>NIC</td><td>172.16.1.254/24</td></tr>
-      </table></div>
-      <ul style="margin-top:12px">
-        <li>LAPs need no initial config; use LWAPP; great when many APs are needed</li>
-        <li><b>Network Summary</b> = dashboard (WLANs, APs, clients, rogue APs) · <b>CDP</b> shows AP's switch port</li>
-        <li>Cisco 3504: click <b>Advanced</b> (upper right) · WLC ports = <b>trunk ports</b></li>
-        <li>Steps: <b>Create → Apply & Enable → Select Interface → Secure → Verify → Monitor → View Clients</b></li>
-      </ul>`],
-    ["13.3", "WPA2 Enterprise on the WLC", `<ul>
-      <li>SNMP traps: <b>MANAGEMENT > SNMP > Trap Receivers > New</b> (community + IP)</li>
-      <li>RADIUS: <b>SECURITY > RADIUS > Authentication > New</b> (IP + shared secret) · AAA · required for WPA2 Enterprise</li>
-      <li>Each WLAN needs its own <b>virtual interface</b> · WLC has <b>5</b> physical data ports</li>
-      <li>VLAN interface: <b>CONTROLLER > Interfaces > New</b> · vlan5 = <b>192.168.5.254/24</b>, GW/DHCP <b>192.168.5.1</b>, port 1</li>
-      <li>DHCP scope: <b>Internal DHCP Server > DHCP Scope > New</b> · Wireless_Management pool <b>.240–.249</b>, router 192.168.200.1</li>
-      <li>New WLANs default: <b>WPA2 + AES</b>, key mgmt <b>802.1X</b> · pick RADIUS on <b>AAA Servers</b> tab · WLAN ID 5</li>
-    </ul>`],
-    ["13.4", "Troubleshoot WLAN Issues", `
-      <div class="tbl-wrap"><table class="tbl">
-        <tr><th>#</th><th>Troubleshooting step</th></tr>
-        <tr><td>1</td><td>Identify the problem</td></tr>
-        <tr><td>2</td><td>Establish a theory of probable causes</td></tr>
-        <tr><td>3</td><td>Test the theory to determine cause</td></tr>
-        <tr><td>4</td><td>Establish a plan of action & implement the solution</td></tr>
-        <tr><td>5</td><td>Verify full system functionality & implement preventive measures</td></tr>
-        <tr><td>6</td><td>Document findings, actions, and outcomes</td></tr>
-      </table></div>
-      <ul style="margin-top:12px">
-        <li>No connectivity: <code>ipconfig</code>, ping wired, reload drivers / new NIC, check security & encryption</li>
-        <li>Poor performance: outside BSA? channel settings? 2.4 GHz interference?</li>
-        <li>Slow: <b>upgrade clients</b> or <b>split traffic</b> (5 GHz = less crowded, more channels) · rename one SSID to segment</li>
-        <li>Range: remove obstructions · Wi-Fi Range Extender or Powerline</li>
-        <li>Firmware: <b>WIRELESS > Access Points > Global Configuration > AP Image Pre-download</b></li>
-      </ul>`]
-  ],
-  14: [
-    ["14.1", "Path Determination", `<ul>
-      <li>Router functions: <b>determine best path</b> & <b>forward packets</b></li>
-      <li>Best path = <b>longest match</b> (most far-left matching bits) · e.g. 172.16.0.10 → <b>/26</b> wins over /18, /12</li>
-      <li>Directly connected: IP + mask + <b>up/up</b> · Remote: <b>static</b> or <b>dynamic</b></li>
-      <li>Default route: <b>/0</b>, gateway of last resort · <code>0.0.0.0/0</code>, <code>::/0</code></li>
-    </ul>`],
-    ["14.2", "Packet Forwarding", `<ul>
-      <li>Frame arrives → check dest IP in routing table → longest match → encapsulate & forward out egress · no match = <b>drop</b></li>
-      <li>Remote network: ARP/ND for the <b>next-hop</b> IP (not the destination IP) · IPv6 uses ICMPv6 ND</li>
-      <li>Serial frames: <b>PPP</b>, <b>HDLC</b></li>
-      <li><b>Process switching</b>: CPU for every packet · <b>Fast switching</b>: cache · <b>CEF</b>: FIB + adjacency table, change-triggered, default</li>
-    </ul>`],
-    ["14.3", "Basic Router Configuration", `<ul>
-      <li><code>enable secret class</code> · <code>service password-encryption</code> · <code>ipv6 unicast-routing</code></li>
-      <li><code>line vty 0 4</code> → <code>transport input ssh telnet</code> · <code>no shutdown</code></li>
-      <li><code>copy running-config startup-config</code></li>
-      <li>Verify: <code>show ip interface brief</code>, <code>show ip route</code>, <code>show interfaces</code>, <code>show ip interface</code>, <code>ping</code> (ip → ipv6)</li>
-      <li>Filters after <code>|</code>: <b>section</b>, <b>include</b>, <b>exclude</b>, <b>begin</b></li>
-    </ul>`],
-    ["14.4", "IP Routing Table", `
+        <tr><th>Standard</th><th>Frequency</th><th>Speed</th><th>Key point</th></tr>
+        <tr><td>802.11</td><td>2.4 GHz</td><td>up to 2 Mb/s</td><td>The original</td></tr>
+        <tr><td>802.11a</td><td>5 GHz</td><td>up to 54 Mb/s</td><td><b>Not</b> interoperable with 802.11b/g</td></tr>
+        <tr><td>802.11b</td><td>2.4 GHz</td><td>up to 11 Mb/s</td><td>Longer range than 11a, better through walls</td></tr>
+        <tr><td>802.11g</td><td>2.4 GHz</td><td>up to 54 Mb/s</td><td><b>Backward compatible</b> with 802.11b</td></tr>
+        <tr><td>802.11n</td><td>2.4 & 5 GHz</td><td>150–600 Mb/s</td><td>Needs multiple antennas (<b>MIMO</b>)</td></tr>
+        <tr><td>802.11ac</td><td>5 GHz</td><td>450 Mb/s – 1.3 Gb/s</td><td>Up to <b>8 antennas</b></td></tr>
+        <tr><td>802.11ax</td><td>2.4 & 5 GHz</td><td>—</td><td><b>High-Efficiency Wireless (HEW)</b>; can use 1 GHz and 7 GHz</td></tr>
+      </table></div>`],
+    ["12.1", "Radio Frequencies", `
       <ul>
-        <li>Codes: <b>L</b> local · <b>C</b> connected · <b>S</b> static · <b>O</b> OSPF · <b>*</b> candidate default</li>
-        <li>Entry: source, destination, <b>[AD/metric]</b>, next-hop, timestamp, exit interface</li>
-        <li>Local routes: <b>/32</b> IPv4, <b>/128</b> IPv6 · IPv6 next-hop = <b>link-local</b></li>
-        <li>IPv4 table: <b>child</b> (indented subnet) & <b>parent</b> (classful, no code) · IPv6: no classful structure</li>
-        <li>Principles: each router decides alone · tables differ · path info ≠ return path info</li>
+        <li>All wireless devices work inside the <b>electromagnetic spectrum</b>. WLANs use the <b>2.4 GHz</b> and <b>5 GHz</b> bands.</li>
+        <li><b>2.4 GHz (UHF)</b> → 802.11 <b>b / g / n / ax</b></li>
+        <li><b>5 GHz (SHF)</b> → 802.11 <b>a / n / ac / ax</b></li>
       </ul>
-      <div class="tbl-wrap" style="margin-top:12px"><table class="tbl">
+      <p class="tip"><b>Note:</b> n and ax are in <b>both</b> bands.</p>`],
+    ["12.1", "Wireless Standards Organizations", `
+      <p>Standards make devices from different brands work together (<b>interoperability</b>).</p>
+      <div class="tbl-wrap"><table class="tbl">
+        <tr><th>Organization</th><th>What it does</th></tr>
+        <tr><td>ITU</td><td>International Telecommunication Union — <b>regulates radio spectrum and satellite orbits</b></td></tr>
+        <tr><td>IEEE</td><td>Specifies <b>how RF is modulated</b> to carry data; maintains the <b>802 LAN/MAN</b> standards</td></tr>
+        <tr><td>Wi-Fi Alliance</td><td>Association of <b>vendors</b>; promotes WLANs and improves <b>interoperability</b> of 802.11 products</td></tr>
+      </table></div>`],
+
+    ["12.2", "Wireless NICs & Home Router", `
+      <ul>
+        <li>Laptops, tablets, phones and even cars have a built-in <b>wireless NIC</b> (radio transmitter/receiver).</li>
+        <li>No built-in NIC? Use a <b>USB wireless adapter</b>.</li>
+        <li>A <b>home wireless router</b> does 3 jobs:
+          <ul>
+            <li><b>Access point</b> — gives wireless access</li>
+            <li><b>Switch</b> — connects wired devices</li>
+            <li><b>Router</b> — default gateway to other networks / the internet</li>
+          </ul></li>
+      </ul>`],
+    ["12.2", "Access Points (APs)", `
+      <ul>
+        <li>Clients use their wireless NIC to <b>discover</b> nearby APs, then <b>associate and authenticate</b>. After that they can use network resources.</li>
+        <li><b>Autonomous AP</b> — standalone device, configured by <b>CLI or GUI</b>, works <b>independently</b>, managed <b>manually</b> by the admin.</li>
+        <li><b>Controller-based AP</b> (Lightweight AP / <b>LAP</b>) — uses <b>LWAPP</b> to talk to a <b>WLAN controller (WLC)</b>. Each LAP is <b>automatically configured and managed</b> by the WLC.</li>
+      </ul>`],
+    ["12.2", "Wireless Antennas", `
+      <div class="tbl-wrap"><table class="tbl">
+        <tr><th>Type</th><th>What it does</th></tr>
+        <tr><td>Omnidirectional</td><td><b>360°</b> coverage — best for houses and offices</td></tr>
+        <tr><td>Directional</td><td>Focuses the signal in <b>one direction</b> — e.g. <b>Yagi</b>, <b>parabolic dish</b></td></tr>
+        <tr><td>MIMO</td><td>Multiple Input Multiple Output — <b>up to 8 antennas</b> to increase bandwidth</td></tr>
+      </table></div>`],
+
+    ["12.3", "Topology Modes", `
+      <ul>
+        <li><b>Ad hoc mode</b> — clients connect <b>peer-to-peer without an AP</b>.</li>
+        <li><b>Infrastructure mode</b> — clients connect <b>through an AP</b>.</li>
+        <li><b>Tethering</b> — a variation of ad hoc: a phone/tablet with cellular data becomes a <b>personal hotspot</b>.</li>
+      </ul>`],
+    ["12.3", "BSS and ESS", `
+      <ul>
+        <li><b>BSS (Basic Service Set)</b> — <b>one AP</b> connects all its clients. Clients in <b>different BSSs cannot communicate</b>.</li>
+        <li><b>ESS (Extended Service Set)</b> — <b>two or more BSSs</b> joined by a <b>wired distribution system</b>. Clients in each BSS <b>can</b> communicate through the ESS.</li>
+      </ul>`],
+    ["12.3", "802.11 Frame Structure", `
+      <p>Similar to an Ethernet frame but with <b>more fields</b>.</p>
+      <ul>
+        <li>Frame = <b>Header + Payload + FCS</b></li>
+        <li>Header fields: <b>Frame Control, Duration, Address1, Address2, Address3, Sequence Control, Address4</b></li>
+      </ul>`],
+    ["12.3", "CSMA/CA", `
+      <p>WLANs are <b>half-duplex</b> — a client can't "hear" while sending, so it <b>can't detect collisions</b>. It must <b>avoid</b> them instead: <b>Carrier Sense Multiple Access with Collision Avoidance</b>.</p>
+      <div class="tbl-wrap"><table class="tbl">
+        <tr><th>#</th><th>Step</th></tr>
+        <tr><td>1</td><td>Listen — is the channel <b>idle</b>?</td></tr>
+        <tr><td>2</td><td>Send <b>RTS</b> (Ready to Send) to the AP</td></tr>
+        <tr><td>3</td><td>Receive <b>CTS</b> (Clear to Send) from the AP</td></tr>
+        <tr><td>4</td><td>No CTS? <b>Wait a random time</b> and start again</td></tr>
+        <tr><td>5</td><td><b>Transmit</b> the data</td></tr>
+        <tr><td>6</td><td>Every transmission is <b>acknowledged</b>. No ACK = assume a collision → restart</td></tr>
+      </table></div>`],
+    ["12.3", "Client and AP Association", `
+      <ul>
+        <li>3 stages: <b>Discover → Authenticate → Associate</b>.</li>
+        <li>Client and AP must agree on:
+          <ul>
+            <li><b>SSID</b> — the network name</li>
+            <li><b>Password</b> — to authenticate</li>
+            <li><b>Network mode</b> — which 802.11 standard</li>
+            <li><b>Security mode</b> — WEP, WPA or WPA2</li>
+            <li><b>Channel settings</b> — frequency bands used</li>
+          </ul></li>
+      </ul>`],
+    ["12.3", "Passive vs Active Discovery", `
+      <div class="tbl-wrap"><table class="tbl">
+        <tr><th>Mode</th><th>Who starts</th><th>How</th></tr>
+        <tr><td>Passive</td><td>The <b>AP</b></td><td>AP sends broadcast <b>beacon frames</b> with SSID, supported standards and security settings</td></tr>
+        <tr><td>Active</td><td>The <b>client</b></td><td>Client must know the SSID and broadcasts a <b>probe request</b> on multiple channels</td></tr>
+      </table></div>`],
+
+    ["12.4", "CAPWAP", `
+      <ul>
+        <li><b>CAPWAP</b> (Control and Provisioning of Wireless Access Points) — IEEE standard that lets a <b>WLC manage many APs and WLANs</b>.</li>
+        <li>Based on <b>LWAPP</b> but adds security with <b>DTLS</b> (Datagram Transport Layer Security).</li>
+        <li>Tunnels client traffic between AP and WLC using <b>UDP ports 5246 and 5247</b>.</li>
+        <li>Works on IPv4 (<b>IP protocol 17</b>) and IPv6 (<b>IP protocol 136</b>).</li>
+      </ul>`],
+    ["12.4", "Split MAC Architecture", `
+      <p>CAPWAP splits the AP's usual jobs between the <b>AP</b> and the <b>WLC</b>:</p>
+      <div class="tbl-wrap"><table class="tbl">
+        <tr><th>AP does (real-time radio work)</th><th>WLC does (management work)</th></tr>
+        <tr><td>Beacons and probe responses</td><td>Authentication</td></tr>
+        <tr><td>Packet acknowledgements and retransmissions</td><td>Association and re-association of roaming clients</td></tr>
+        <tr><td>Frame queueing and packet prioritization</td><td>Frame translation to other protocols</td></tr>
+        <tr><td>MAC layer data encryption and decryption</td><td>Termination of 802.11 traffic on a wired interface</td></tr>
+      </table></div>`],
+    ["12.4", "DTLS & FlexConnect", `
+      <ul>
+        <li><b>DTLS</b> secures AP ↔ WLC. <b>Control channel encryption: ON by default</b>. <b>Data encryption: OFF by default</b> — needs a <b>DTLS license</b> on the WLC first.</li>
+        <li><b>FlexConnect</b> — lets you configure and control APs over a <b>WAN link</b>. Two modes:
+          <ul>
+            <li><b>Connected mode</b> — WLC is reachable; WLC does all CAPWAP functions.</li>
+            <li><b>Standalone mode</b> — WLC is <b>unreachable</b>; the AP switches client data and authenticates clients <b>locally</b>.</li>
+          </ul></li>
+      </ul>`],
+
+    ["12.5", "Channel Saturation", `
+      <p>Too much demand on one channel = <b>oversaturated</b> = worse quality. Fixes:</p>
+      <div class="tbl-wrap"><table class="tbl">
+        <tr><th>Technique</th><th>How it works</th><th>Used by</th></tr>
+        <tr><td>DSSS</td><td>Direct-Sequence Spread Spectrum — <b>spreads</b> the signal over a wider band</td><td>802.11b</td></tr>
+        <tr><td>FHSS</td><td>Frequency-Hopping Spread Spectrum — rapidly <b>hops</b> between channels (sender & receiver synced)</td><td>Original 802.11</td></tr>
+        <tr><td>OFDM</td><td>Orthogonal Frequency-Division Multiplexing — one channel uses many <b>sub-channels</b></td><td>802.11a/g/n/ac</td></tr>
+      </table></div>`],
+    ["12.5", "Channel Selection", `
+      <ul>
+        <li><b>2.4 GHz</b>: each channel is <b>22 MHz</b> wide, <b>5 MHz</b> apart. Non-overlapping: <b>1, 6, 11</b>.</li>
+        <li><b>5 GHz</b> (802.11a/n/ac): <b>24 channels</b>, each <b>20 MHz</b> apart. Non-overlapping: <b>36, 48, 60</b>.</li>
+      </ul>`],
+    ["12.5", "Plan a WLAN Deployment", `
+      <p>How many users a WLAN supports depends on:</p>
+      <ul>
+        <li>The <b>geographical layout</b> of the facility</li>
+        <li>The <b>number of bodies and devices</b> in a space</li>
+        <li>The <b>data rates</b> users expect</li>
+        <li>Use of <b>non-overlapping channels</b> by multiple APs and <b>transmit power</b> settings</li>
+      </ul>
+      <p>When placing APs, the approximate <b>circular coverage area</b> is important.</p>`],
+
+    ["12.6", "WLAN Threats", `
+      <ul>
+        <li>A WLAN is open to anyone in range with the right credentials. Attacks can come from <b>outsiders, disgruntled employees</b>, or even employees <b>by accident</b>.</li>
+        <li>4 main threats: <b>Interception of data</b>, <b>Wireless intruders</b>, <b>DoS attacks</b>, <b>Rogue APs</b>.</li>
+      </ul>`],
+    ["12.6", "DoS Attacks", `
+      <ul>
+        <li>Causes: <b>improperly configured devices</b>, a <b>malicious user</b> interfering on purpose, <b>accidental interference</b>.</li>
+        <li>Prevention: <b>harden</b> all devices, keep <b>passwords secure</b>, create <b>backups</b>, make config changes <b>off-hours</b>.</li>
+      </ul>`],
+    ["12.6", "Rogue APs & Man-in-the-Middle", `
+      <ul>
+        <li><b>Rogue AP</b> — an AP or wireless router connected to the company network <b>without permission</b>. Attackers use it to capture MAC addresses and data, access resources, or launch a <b>MITM</b> attack.</li>
+        <li>A <b>personal hotspot</b> can also act as a rogue AP.</li>
+        <li>Prevent: configure WLCs with <b>rogue AP policies</b> and use <b>monitoring software</b>.</li>
+        <li><b>MITM</b> — hacker sits between two parties to <b>read or change</b> data.</li>
+        <li><b>Evil twin AP</b> — a rogue AP using the <b>same SSID</b> as the real one.</li>
+        <li>Defeat MITM: first <b>identify legitimate devices</b> (users must be <b>authenticated</b>), then monitor for abnormal devices/traffic.</li>
+      </ul>`],
+
+    ["12.7", "SSID Cloaking & MAC Filtering", `
+      <ul>
+        <li><b>SSID cloaking</b> — turns off the SSID <b>beacon</b>; clients must type the SSID manually.</li>
+        <li><b>MAC address filtering</b> — admin <b>permits or denies</b> clients by their physical MAC address.</li>
+      </ul>`],
+    ["12.7", "Original 802.11 Authentication", `
+      <ul>
+        <li><b>Open system authentication</b> — <b>no password</b>. Used for free Wi-Fi (cafés, airports, hotels). The <b>client</b> handles security (e.g. a <b>VPN</b>).</li>
+        <li><b>Shared key authentication</b> — uses WEP, WPA, WPA2 or WPA3. The password must be <b>pre-shared</b> by both sides.</li>
+      </ul>`],
+    ["12.7", "Shared Key Methods", `
+      <div class="tbl-wrap"><table class="tbl">
+        <tr><th>Method</th><th>Encryption</th><th>Remember</th></tr>
+        <tr><td>WEP</td><td><b>RC4</b> with a <b>static key</b></td><td>Original. <b>Never use</b></td></tr>
+        <tr><td>WPA</td><td><b>TKIP</b></td><td>Wi-Fi Alliance; key <b>changes every packet</b></td></tr>
+        <tr><td>WPA2</td><td><b>AES</b></td><td>AES = strongest encryption</td></tr>
+        <tr><td>WPA3</td><td>Latest methods</td><td>No legacy protocols; requires <b>PMF</b> (Protected Management Frames)</td></tr>
+      </table></div>`],
+    ["12.7", "Personal vs Enterprise", `
+      <ul>
+        <li><b>Personal</b> — home/small office. Users authenticate with a <b>pre-shared key (PSK)</b>. No auth server needed.</li>
+        <li><b>Enterprise</b> — needs a <b>RADIUS</b> server. Users authenticate with <b>802.1X</b>, which uses <b>EAP</b>.</li>
+        <li>Encryption:
+          <ul>
+            <li><b>TKIP</b> — used by <b>WPA</b>, supports legacy gear; uses WEP but encrypts the Layer 2 payload.</li>
+            <li><b>AES</b> — used by <b>WPA2</b>; uses <b>CCMP</b>, which lets hosts detect if bits were <b>altered</b>.</li>
+          </ul></li>
+      </ul>`],
+    ["12.7", "Enterprise Authentication (RADIUS)", `
+      <p>Enterprise mode needs an <b>AAA RADIUS</b> server. You need 3 things:</p>
+      <ul>
+        <li><b>RADIUS server IP address</b></li>
+        <li><b>UDP ports</b> — <b>1812</b> authentication, <b>1813</b> accounting (or <b>1645 / 1646</b>)</li>
+        <li><b>Shared key</b> — authenticates the <b>AP with the RADIUS server</b></li>
+      </ul>
+      <p>User authentication is handled by <b>802.1X</b> (centralized, server-based).</p>`],
+    ["12.7", "WPA3", `
+      <p>WPA2 is no longer considered secure, so use <b>WPA3</b> when available.</p>
+      <div class="tbl-wrap"><table class="tbl">
+        <tr><th>WPA3 feature</th><th>Uses</th></tr>
+        <tr><td>WPA3-Personal</td><td><b>SAE</b> (Simultaneous Authentication of Equals) — stops brute force</td></tr>
+        <tr><td>WPA3-Enterprise</td><td>802.1X/EAP + <b>192-bit</b> cryptographic suite</td></tr>
+        <tr><td>Open Networks</td><td><b>OWE</b> (Opportunistic Wireless Encryption) — encrypts traffic without a password</td></tr>
+        <tr><td>IoT Onboarding</td><td><b>DPP</b> (Device Provisioning Protocol) — quickly adds IoT devices</td></tr>
+      </table></div>`]
+  ],
+
+  13: [
+    ["13.1", "The Wireless Router", `
+      <ul>
+        <li>Used by <b>remote workers, small branch offices and homes</b>.</li>
+        <li>"Integrated" router = a <b>switch</b> (wired clients) + an <b>internet port</b> (labeled "<b>WAN</b>") + <b>wireless</b> components.</li>
+        <li>Usually provides <b>WLAN security, DHCP, NAT, QoS</b> and more (depends on the model).</li>
+        <li>The cable/DSL <b>modem</b> is usually set up by the <b>service provider</b>.</li>
+      </ul>`],
+    ["13.1", "Log In to the Router", `
+      <ul>
+        <li>Routers come <b>preconfigured</b>. Default IPs, usernames and passwords are <b>easy to find online</b> → <b>change them first</b>.</li>
+        <li>To open the GUI: open a <b>web browser</b> and type the router's <b>default IP address</b>.</li>
+        <li><b>admin</b> is commonly the default username and password.</li>
+      </ul>`],
+    ["13.1", "Basic Network Setup (in order)", `
+      <div class="tbl-wrap"><table class="tbl">
+        <tr><th>#</th><th>Step</th></tr>
+        <tr><td>1</td><td>Log in to the router from a web browser</td></tr>
+        <tr><td>2</td><td>Change the default administrative password</td></tr>
+        <tr><td>3</td><td>Log in with the new administrative password</td></tr>
+        <tr><td>4</td><td>Change the default DHCP IPv4 addresses</td></tr>
+        <tr><td>5</td><td>Renew the IP address</td></tr>
+        <tr><td>6</td><td>Log in to the router with the new IP address</td></tr>
+      </table></div>`],
+    ["13.1", "Basic Wireless Setup (in order)", `
+      <div class="tbl-wrap"><table class="tbl">
+        <tr><th>#</th><th>Step</th></tr>
+        <tr><td>1</td><td>View the WLAN defaults</td></tr>
+        <tr><td>2</td><td>Change the <b>network mode</b> (which 802.11 standard)</td></tr>
+        <tr><td>3</td><td>Configure the <b>SSID</b></td></tr>
+        <tr><td>4</td><td>Configure the <b>channel</b> (no overlapping channels)</td></tr>
+        <tr><td>5</td><td>Configure the <b>security mode</b> (Open, WPA, WPA2 Personal, WPA2 Enterprise…)</td></tr>
+        <tr><td>6</td><td>Configure the <b>passphrase</b></td></tr>
+      </table></div>`],
+    ["13.1", "Wireless Mesh Network (WMN)", `
+      <ul>
+        <li>One router may be enough for a small home/office.</li>
+        <li>To go beyond about <b>45 m indoors</b> and <b>90 m outdoors</b>, create a <b>mesh</b>.</li>
+        <li>Add APs with the <b>same settings</b> but <b>different channels</b> (prevents interference).</li>
+        <li>Manufacturers make mesh setup easy with <b>smartphone apps</b>.</li>
+      </ul>`],
+    ["13.1", "NAT, QoS and Port Forwarding", `
+      <ul>
+        <li>The ISP gives the router a <b>public</b> address; the LAN uses <b>private</b> addresses.</li>
+        <li><b>NAT</b> translates a private (local) source IPv4 address to a public (global) one — and reverses it for incoming packets.</li>
+        <li>NAT lets many devices share <b>one public IPv4</b> by tracking <b>source port numbers</b> for each session.</li>
+        <li>If the ISP has <b>IPv6</b>, each device gets its own <b>unique IPv6 address</b>.</li>
+        <li><b>QoS</b> — prioritizes time-sensitive traffic (<b>voice, video</b>) over email and web browsing. Some routers prioritize by port.</li>
+        <li>Routers <b>block TCP/UDP ports</b> by default to stop unauthorized access.</li>
+        <li><b>Port forwarding</b> — a <b>rule-based</b> way to direct traffic between devices on separate networks.</li>
+        <li><b>Port triggering</b> — <b>temporarily</b> opens inbound ports to a device, only when a designated port range is used for an <b>outbound</b> request.</li>
+      </ul>`],
+
+    ["13.2", "WLC Topology", `
+      <ul>
+        <li>The AP is <b>controller-based</b> (LAP) — needs <b>no initial configuration</b>; uses <b>LWAPP</b> to talk to the WLC.</li>
+        <li>Useful when you need <b>many APs</b> — each new AP is automatically configured and managed by the WLC.</li>
+      </ul>
+      <div class="tbl-wrap"><table class="tbl">
+        <tr><th>Device</th><th>Interface</th><th>IP address</th></tr>
+        <tr><td>R1</td><td>F0/0</td><td>172.16.1.1 /24</td></tr>
+        <tr><td>R1</td><td>F0/1.1</td><td>192.168.200.1 /24</td></tr>
+        <tr><td>S1</td><td>VLAN 1</td><td>DHCP</td></tr>
+        <tr><td>WLC</td><td>Management</td><td>192.168.200.254 /24</td></tr>
+        <tr><td>AP1</td><td>Wired 0</td><td>192.168.200.3 /24</td></tr>
+        <tr><td>PC-A</td><td>NIC</td><td>172.16.1.254 /24</td></tr>
+        <tr><td>PC-B / Laptop</td><td>NIC</td><td>DHCP</td></tr>
+      </table></div>`],
+    ["13.2", "Using the WLC", `
+      <ul>
+        <li>Configuring a WLC is like a wireless router, but the WLC <b>controls APs</b> and gives <b>more services and management</b>.</li>
+        <li><b>Network Summary</b> page = dashboard: WLANs, APs, active clients, and number of <b>rogue APs and clients</b>.</li>
+        <li><b>Access Points</b> menu → AP info. Because <b>CDP</b> is active, the WLC knows the AP is on switch port <b>F0/1</b>.</li>
+        <li>The AP is a <b>Cisco Aironet 1815i</b> → you can use the CLI and some IOS commands.</li>
+        <li><b>Cisco 3504</b>: click <b>Advanced</b> (upper right) to reach all features.</li>
+        <li>WLC ports are like <b>trunk ports</b> — carry many VLANs. Each physical port supports many APs/WLANs; each AP supports many WLANs.</li>
+      </ul>`],
+    ["13.2", "Basic WLAN Configuration on the WLC (7 steps)", `
+      <div class="tbl-wrap"><table class="tbl">
+        <tr><th>#</th><th>Step</th><th>What happens</th></tr>
+        <tr><td>1</td><td>Create the WLAN</td><td>e.g. SSID <b>Wireless_LAN</b></td></tr>
+        <tr><td>2</td><td>Apply and Enable</td><td>Enable it and set WLAN settings</td></tr>
+        <tr><td>3</td><td>Select the Interface</td><td>Choose the interface that carries the traffic</td></tr>
+        <tr><td>4</td><td>Secure the WLAN</td><td>Use the <b>Security</b> tab</td></tr>
+        <tr><td>5</td><td>Verify it's operational</td><td>Check the <b>WLANs</b> menu</td></tr>
+        <tr><td>6</td><td>Monitor the WLAN</td><td>Use the <b>Monitor</b> tab (advanced Summary)</td></tr>
+        <tr><td>7</td><td>View client details</td><td>Click <b>Clients</b> in the left menu</td></tr>
+      </table></div>`],
+
+    ["13.3", "SNMP and RADIUS", `
+      <ul>
+        <li>PC-A runs <b>SNMP</b> and <b>RADIUS</b> server software.</li>
+        <li>The WLC sends all SNMP log messages (<b>traps</b>) to the SNMP server — used to <b>monitor</b> the network.</li>
+        <li>RADIUS gives <b>AAA</b> (authentication, authorization, accounting). Users enter a username/password checked by RADIUS. <b>Required for WPA2 Enterprise.</b></li>
+        <li><b>SNMP</b>: <b>MANAGEMENT → SNMP → Trap Receivers → New…</b> → enter <b>community name + server IP</b> → Apply.</li>
+        <li><b>RADIUS</b>: <b>SECURITY → RADIUS → Authentication → New…</b> → enter <b>server IPv4 + shared secret</b> → Apply.</li>
+      </ul>`],
+    ["13.3", "New VLAN Interface (VLAN 5)", `
+      <ul>
+        <li>Each WLAN needs its <b>own virtual interface</b>. The WLC has <b>5 physical data ports</b>.</li>
+        <li>New WLAN uses <b>VLAN 5</b>, network <b>192.168.5.0/24</b>.</li>
+      </ul>
+      <div class="tbl-wrap"><table class="tbl">
+        <tr><th>#</th><th>Step</th><th>Example</th></tr>
+        <tr><td>1</td><td>Create interface</td><td><b>CONTROLLER → Interfaces → New…</b></td></tr>
+        <tr><td>2</td><td>VLAN name & ID</td><td>name <b>vlan5</b>, ID <b>5</b></td></tr>
+        <tr><td>3</td><td>Port & address</td><td>Port <b>1</b> (G1), IP <b>192.168.5.254/24</b>, gateway <b>192.168.5.1</b></td></tr>
+        <tr><td>4</td><td>DHCP server</td><td>Primary DHCP <b>192.168.5.1</b> (the router)</td></tr>
+        <tr><td>5</td><td>Apply & Confirm</td><td>Apply → OK</td></tr>
+        <tr><td>6</td><td>Verify</td><td>Check <b>Interfaces</b> list</td></tr>
+      </table></div>`],
+    ["13.3", "DHCP Scope", `
+      <div class="tbl-wrap"><table class="tbl">
+        <tr><th>#</th><th>Step</th><th>Example</th></tr>
+        <tr><td>1</td><td>Create scope</td><td><b>Internal DHCP Server → DHCP Scope → New…</b></td></tr>
+        <tr><td>2</td><td>Name it</td><td><b>Wireless_Management</b></td></tr>
+        <tr><td>3</td><td>Verify</td><td>Click the scope name</td></tr>
+        <tr><td>4</td><td>Configure & enable</td><td>Pool <b>192.168.200.240 – .249</b>, default router <b>192.168.200.1</b>, Enabled</td></tr>
+        <tr><td>5</td><td>Verify enabled</td><td>Check the DHCP Scopes page</td></tr>
+      </table></div>`],
+    ["13.3", "WPA2 Enterprise WLAN", `
+      <ul>
+        <li>New WLANs default to <b>WPA2 with AES</b>; <b>802.1X</b> is the default key management (to talk to RADIUS).</li>
+      </ul>
+      <div class="tbl-wrap"><table class="tbl">
+        <tr><th>#</th><th>Step</th></tr>
+        <tr><td>1</td><td>Create a new WLAN — <b>WLANs</b> tab → <b>Go</b></td></tr>
+        <tr><td>2</td><td>Set profile name & SSID, ID <b>5</b> → Apply</td></tr>
+        <tr><td>3</td><td>Enable it and choose <b>vlan5</b> as the interface</td></tr>
+        <tr><td>4</td><td>Verify <b>AES and 802.1X</b> defaults (Security tab)</td></tr>
+        <tr><td>5</td><td>Pick the RADIUS server — <b>AAA Servers</b> tab</td></tr>
+        <tr><td>6</td><td>Verify the new WLAN is listed and enabled</td></tr>
+      </table></div>`],
+
+    ["13.4", "Troubleshooting Process (6 steps)", `
+      <p>Based on the <b>scientific method</b>. Follow it in order:</p>
+      <div class="tbl-wrap"><table class="tbl">
+        <tr><th>#</th><th>Step</th><th>In simple terms</th></tr>
+        <tr><td>1</td><td>Identify the problem</td><td>Talk to the user</td></tr>
+        <tr><td>2</td><td>Establish a theory of probable causes</td><td>List possible causes</td></tr>
+        <tr><td>3</td><td>Test the theory to determine cause</td><td>Try quick fixes / research</td></tr>
+        <tr><td>4</td><td>Establish a plan of action and implement</td><td>Fix it</td></tr>
+        <tr><td>5</td><td>Verify full functionality & preventive measures</td><td>Make sure it works + prevent repeats</td></tr>
+        <tr><td>6</td><td>Document findings, actions and outcomes</td><td>Write it down for next time</td></tr>
+      </table></div>`],
+    ["13.4", "Wireless Client Not Connecting", `
+      <ul>
+        <li>Check PC config with <b>ipconfig</b>.</li>
+        <li>Can it reach the <b>wired</b> network? <b>Ping</b> a known IP.</li>
+        <li>Reload drivers or try a different wireless NIC.</li>
+        <li>NIC works? Check <b>security mode and encryption</b> settings on the client.</li>
+        <li>Connected but slow? Is the PC <b>outside the coverage area (BSA)</b>? Check <b>channel settings</b>. Check for <b>2.4 GHz interference</b>.</li>
+        <li>Then: are all devices <b>in place and powered on</b>? Possible <b>physical security</b> issue? Inspect <b>cables and connectors</b>.</li>
+        <li>Ping devices including the <b>AP</b>. Still failing? Check the <b>AP and its configuration</b> (and its power status).</li>
+      </ul>
+      <p class="tip">Use a <b>process of elimination</b>.</p>`],
+    ["13.4", "When the Network Is Slow", `
+      <ul>
+        <li><b>Upgrade wireless clients</b> — old 802.11b/g (even n) devices slow the <b>whole WLAN</b>.</li>
+        <li><b>Split the traffic</b> between <b>2.4 GHz</b> and <b>5 GHz</b>:
+          <ul>
+            <li>2.4 GHz is fine for basic, non-time-sensitive internet.</li>
+            <li>5 GHz is <b>less crowded</b> and has <b>more channels</b> → ideal for <b>streaming</b>.</li>
+          </ul></li>
+        <li>Dual-band routers use the <b>same SSID</b> on both bands by default → simplest fix: <b>rename one</b>.</li>
+        <li>Better range: keep the AP <b>free of obstructions</b>. Still bad? Use a <b>Wi-Fi Range Extender</b> or <b>Powerline</b>.</li>
+      </ul>`],
+    ["13.4", "Updating Firmware", `
+      <ul>
+        <li>Check routers/APs for firmware updates <b>periodically</b> — they fix common problems and <b>security vulnerabilities</b>.</li>
+        <li>A WLC can upgrade firmware on <b>all its APs</b>.</li>
+        <li>Cisco 3504: <b>WIRELESS → Access Points → Global Configuration → AP Image Pre-download</b>.</li>
+      </ul>`]
+  ],
+
+  14: [
+    ["14.1", "Two Functions of a Router", `
+      <ul>
+        <li><b>Routing</b> = deciding which interface to send a packet out of.</li>
+        <li>The router's 2 main jobs: <b>determine the best path</b> (using its routing table) and <b>forward packets</b> toward their destination.</li>
+        <li>Each network a router connects to usually needs its <b>own interface</b>.</li>
+      </ul>`],
+    ["14.1", "Best Path = Longest Match", `
+      <ul>
+        <li>Routing table entries = <b>prefix</b> (network address) + <b>prefix length</b>.</li>
+        <li>The prefix length = the <b>minimum number of far-left bits</b> that must match the packet's destination IP.</li>
+        <li><b>Longest match</b> = the route with the <b>most matching far-left bits</b>. Always preferred.</li>
+      </ul>
+      <p class="tip"><b>IPv4 example:</b> destination 172.16.0.10 matches 172.16.0.0/12, /18 and /26 → <b>/26 wins</b>.<br>
+      <b>IPv6 example:</b> destination 2001:db8:c000::99 → /40 matches, <b>/48 matches (longest)</b>, 2001:db8:c000:5555::/64 does <b>not</b> match.</p>`],
+    ["14.1", "Building the Routing Table", `
+      <ul>
+        <li><b>Directly connected</b> — added when an interface has an IP + mask and is <b>active (up and up)</b>.</li>
+        <li><b>Remote networks</b> — learned by <b>static routes</b> (manual) or <b>dynamic routing protocols</b> (automatic).</li>
+        <li><b>Default route</b> — used when nothing else matches. Prefix length <b>/0</b> (no bits need to match). Also called the <b>gateway of last resort</b>. Can be static or learned dynamically.</li>
+      </ul>`],
+
+    ["14.2", "Packet Forwarding Decision Process", `
+      <div class="tbl-wrap"><table class="tbl">
+        <tr><th>#</th><th>Step</th></tr>
+        <tr><td>1</td><td>Frame with the packet arrives on the <b>ingress</b> interface</td></tr>
+        <tr><td>2</td><td>Router checks the <b>destination IP</b> and its routing table</td></tr>
+        <tr><td>3</td><td>Finds the <b>longest matching prefix</b></td></tr>
+        <tr><td>4</td><td>Re-encapsulates in a new frame and sends it out the <b>egress</b> interface</td></tr>
+        <tr><td>5</td><td>No matching route → packet is <b>dropped</b></td></tr>
+      </table></div>
+      <p>After finding the best path, the router either:</p>
+      <ul>
+        <li><b>Forwards to a device on a directly connected network</b> — needs the destination's MAC (ARP for IPv4, ICMPv6 ND for IPv6).</li>
+        <li><b>Forwards to a next-hop router</b> — looks up the <b>next-hop IP</b> in its ARP table / neighbor cache (not the destination IP).</li>
+        <li><b>Drops the packet</b> — no match and <b>no default route</b>.</li>
+      </ul>`],
+    ["14.2", "End-to-End Forwarding & Mechanisms", `
+      <ul>
+        <li>Main job of forwarding: <b>encapsulate the packet</b> in the right Layer 2 frame for the outgoing interface (e.g. serial links use <b>PPP</b> or <b>HDLC</b>).</li>
+      </ul>
+      <div class="tbl-wrap"><table class="tbl">
+        <tr><th>Mechanism</th><th>How it works</th></tr>
+        <tr><td>Process switching</td><td>Oldest. The <b>CPU</b> looks up the route for <b>every packet</b>, even to the same destination.</td></tr>
+        <tr><td>Fast switching</td><td>Uses a <b>fast-switching cache</b>. First packet is process-switched and cached; later packets reuse the cache.</td></tr>
+        <tr><td>CEF</td><td>Cisco Express Forwarding — <b>newest and default</b>. Builds a <b>FIB</b> and <b>adjacency table</b>. Entries are <b>change-triggered</b>, not packet-triggered.</td></tr>
+      </table></div>`],
+
+    ["14.3", "Basic Router Configuration Commands", `
+      <div class="tbl-wrap"><table class="tbl">
+        <tr><th>Command</th><th>What it does</th></tr>
+        <tr><td><code>hostname R1</code></td><td>Names the router</td></tr>
+        <tr><td><code>enable secret class</code></td><td>Encrypted privileged EXEC password</td></tr>
+        <tr><td><code>line console 0</code> → <code>password cisco</code> → <code>login</code></td><td>Console password</td></tr>
+        <tr><td><code>logging synchronous</code></td><td>Keeps log messages from cutting into your typing</td></tr>
+        <tr><td><code>line vty 0 4</code> → <code>transport input ssh telnet</code></td><td>Remote access with SSH and Telnet</td></tr>
+        <tr><td><code>service password-encryption</code></td><td>Encrypts plaintext passwords</td></tr>
+        <tr><td><code>banner motd #…#</code></td><td>Warning message</td></tr>
+        <tr><td><code>ipv6 unicast-routing</code></td><td>Turns on IPv6 routing</td></tr>
+        <tr><td><code>description</code>, <code>ip address</code>, <code>ipv6 address</code></td><td>Interface settings</td></tr>
+        <tr><td><code>ipv6 address fe80::1:a link-local</code></td><td>Sets the link-local address</td></tr>
+        <tr><td><code>no shutdown</code></td><td>Activates the interface</td></tr>
+        <tr><td><code>copy running-config startup-config</code></td><td>Saves the config</td></tr>
+      </table></div>`],
+    ["14.3", "Verification & Filtering", `
+      <ul>
+        <li>Verify: <code>show ip interface brief</code>, <code>show running-config interface …</code>, <code>show interfaces</code>, <code>show ip interface</code>, <code>show ip route</code>, <code>ping</code>. For IPv6, replace <b>ip</b> with <b>ipv6</b>.</li>
+        <li>Filter output with a pipe <code>|</code>:
+          <ul>
+            <li><b>section</b> — whole section starting with the expression</li>
+            <li><b>include</b> — only lines that match</li>
+            <li><b>exclude</b> — removes lines that match</li>
+            <li><b>begin</b> — everything from the first matching line onward</li>
+          </ul></li>
+      </ul>`],
+
+    ["14.4", "Route Sources & Codes", `
+      <p>Routes come from: <b>directly connected</b> networks, <b>static</b> routes, <b>dynamic</b> routing protocols.</p>
+      <div class="tbl-wrap"><table class="tbl">
+        <tr><th>Code</th><th>Meaning</th></tr>
+        <tr><td>L</td><td><b>Local</b> — address assigned to a router interface</td></tr>
+        <tr><td>C</td><td><b>Directly connected</b> network</td></tr>
+        <tr><td>S</td><td><b>Static</b> route</td></tr>
+        <tr><td>O</td><td>Learned dynamically by <b>OSPF</b></td></tr>
+        <tr><td>*</td><td>Candidate for a <b>default route</b></td></tr>
+      </table></div>`],
+    ["14.4", "Routing Table Principles", `
+      <ul>
+        <li><b>1.</b> Every router decides <b>alone</b>, using only its <b>own</b> routing table.</li>
+        <li><b>2.</b> One router's table <b>doesn't necessarily match</b> another's.</li>
+        <li><b>3.</b> Routing info about a path <b>doesn't give return-path info</b>.</li>
+      </ul>`],
+    ["14.4", "Reading a Routing Table Entry", `
+      <p class="tip"><code>O 10.0.4.0/24 [110/50] via 10.0.3.2, 00:24:22, Serial0/1/1</code></p>
+      <div class="tbl-wrap"><table class="tbl">
+        <tr><th>Part</th><th>Name</th><th>Meaning</th></tr>
+        <tr><td>O</td><td>Route source</td><td>How it was learned (OSPF)</td></tr>
+        <tr><td>10.0.4.0/24</td><td>Destination network</td><td>Prefix + prefix length</td></tr>
+        <tr><td>110</td><td>Administrative distance</td><td>Trustworthiness — <b>lower is better</b></td></tr>
+        <tr><td>50</td><td>Metric</td><td>Cost to reach it — <b>lower is better</b></td></tr>
+        <tr><td>10.0.3.2</td><td>Next-hop</td><td>Next router's IP</td></tr>
+        <tr><td>00:24:22</td><td>Route timestamp</td><td>Time since learned</td></tr>
+        <tr><td>Serial0/1/1</td><td>Exit interface</td><td>Where packets go out</td></tr>
+      </table></div>`],
+    ["14.4", "Directly Connected, Static & Dynamic Routes", `
+      <ul>
+        <li><b>Directly connected</b> (C) — needs at least one active interface with IP + mask. Each also gets a <b>local route (L)</b>: <b>/32</b> for IPv4, <b>/128</b> for IPv6, so the router knows when a packet is <b>for itself</b>.</li>
+        <li><b>Static routes</b> — manual, explicit path; <b>not updated automatically</b>. 3 main uses:
+          <ul>
+            <li>Easy maintenance in <b>small networks</b> that won't grow much</li>
+            <li>A single <b>default route</b> for anything without a more specific match</li>
+            <li>Routing to/from <b>stub networks</b> (one route in, router has only <b>one neighbor</b>)</li>
+          </ul></li>
+        <li>Example on R1: <code>ip route 10.0.4.0 255.255.255.0 10.0.3.2</code> and <code>ipv6 route 2001:db8:acad:4::/64 2001:db8:acad:3::2</code> (remote network + next-hop).</li>
+        <li><b>Dynamic routing protocols</b> — routers automatically share reachability and status of remote networks (network discovery, maintaining tables).</li>
+        <li>OSPF routes show code <b>O</b> and <b>via</b> the next-hop. <b>IPv6</b> routing protocols use the next-hop's <b>link-local</b> address.</li>
+      </ul>`],
+    ["14.4", "Default Route & Table Structure", `
+      <ul>
+        <li>Default route: IPv4 <b>0.0.0.0/0</b>, IPv6 <b>::/0</b> — zero bits need to match.</li>
+        <li><b>IPv4</b> table keeps the old <b>classful</b> layout:
+          <ul>
+            <li><b>Child route</b> — indented; a subnet of a classful network. Has the source and forwarding info.</li>
+            <li><b>Parent route</b> — the classful network above it, less indented, <b>no source code</b>.</li>
+            <li>Directly connected networks are <b>always child routes</b> (local address is a /32).</li>
+          </ul></li>
+        <li><b>IPv6</b> was never classful → every entry is formatted the <b>same way</b>.</li>
+      </ul>`],
+    ["14.4", "Administrative Distance (AD)", `
+      <p>If the router learns the same network from several sources, it installs the one with the <b>lowest AD</b> (most trustworthy). Each network appears <b>only once</b> in the table.</p>
+      <div class="tbl-wrap"><table class="tbl">
         <tr><th>Route source</th><th>AD</th></tr>
         <tr><td>Directly connected</td><td>0</td></tr>
         <tr><td>Static route</td><td>1</td></tr>
@@ -964,23 +1354,55 @@ const NOTES = {
         <tr><td>External EIGRP</td><td>170</td></tr>
         <tr><td>Internal BGP</td><td>200</td></tr>
       </table></div>`],
-    ["14.5", "Static vs Dynamic Routing", `
+
+    ["14.5", "Static or Dynamic?", `
+      <p>They're <b>not mutually exclusive</b> — most networks use <b>both</b>.</p>
+      <ul>
+        <li><b>Static</b> is used: as a <b>default route to the ISP</b>, for routes <b>outside the routing domain</b>, to <b>explicitly define a path</b>, for <b>stub networks</b>. Good for small networks with one way out; adds <b>security/control</b>.</li>
+        <li><b>Dynamic</b> is used: in networks with <b>more than a few routers</b>, when the topology changes and a <b>new path</b> must be found automatically, for <b>scalability</b>.</li>
+      </ul>
       <div class="tbl-wrap"><table class="tbl">
         <tr><th>Feature</th><th>Dynamic</th><th>Static</th></tr>
-        <tr><td>Config complexity</td><td>Independent of size</td><td>Increases with size</td></tr>
-        <tr><td>Topology changes</td><td>Adapts automatically</td><td>Admin intervention</td></tr>
-        <tr><td>Scalability</td><td>Simple to complex</td><td>Simple topologies</td></tr>
+        <tr><td>Config complexity</td><td>Independent of network size</td><td>Increases with network size</td></tr>
+        <tr><td>Topology changes</td><td>Adapts automatically</td><td>Admin must intervene</td></tr>
+        <tr><td>Scalability</td><td>Simple to complex</td><td>Simple only</td></tr>
         <tr><td>Security</td><td>Must be configured</td><td>Inherent</td></tr>
-        <tr><td>Resources</td><td>CPU, memory, bandwidth</td><td>None extra</td></tr>
-        <tr><td>Path predictability</td><td>Depends on topology/protocol</td><td>Defined by admin</td></tr>
+        <tr><td>Resource usage</td><td>CPU, memory, link bandwidth</td><td>None extra</td></tr>
+        <tr><td>Path predictability</td><td>Depends on topology & protocol</td><td>Set by the admin</td></tr>
+      </table></div>`],
+    ["14.5", "Dynamic Routing Protocols", `
+      <ul>
+        <li>Used since the late <b>1980s</b>. <b>RIPv1</b> released <b>1988</b>; its algorithms were used on <b>ARPANET</b> as early as <b>1969</b>.</li>
+        <li><b>IGP</b> — inside one organization's routing domain. <b>EGP</b> — between organizations (autonomous systems). The <b>only EGP is BGP</b>, used by <b>ISPs</b>.</li>
+      </ul>
+      <div class="tbl-wrap"><table class="tbl">
+        <tr><th></th><th>Distance vector</th><th>Link-state</th><th>Path vector (EGP)</th></tr>
+        <tr><td>IPv4</td><td>RIPv2, EIGRP</td><td>OSPFv2, IS-IS</td><td>BGP-4</td></tr>
+        <tr><td>IPv6</td><td>RIPng, EIGRP for IPv6</td><td>OSPFv3, IS-IS for IPv6</td><td>BGP-MP</td></tr>
+      </table></div>`],
+    ["14.5", "Protocol Purpose & Components", `
+      <ul>
+        <li><b>Purpose:</b> discover remote networks · keep routing info up to date · choose the best path · find a new best path if the current one fails.</li>
+        <li><b>Components:</b>
+          <ul>
+            <li><b>Data structures</b> — tables/databases kept in <b>RAM</b></li>
+            <li><b>Routing protocol messages</b> — discover neighbors and exchange info</li>
+            <li><b>Algorithm</b> — a finite list of steps to pick the best path</li>
+          </ul></li>
+        <li>The best route is offered to the routing table and installed if no other source has a <b>lower AD</b>.</li>
+      </ul>`],
+    ["14.5", "Best Path, Metrics & Load Balancing", `
+      <p>Best path = the path with the <b>lowest metric</b>.</p>
+      <div class="tbl-wrap"><table class="tbl">
+        <tr><th>Protocol</th><th>Metric</th></tr>
+        <tr><td>RIP</td><td><b>Hop count</b>; each router = 1 hop; <b>max 15 hops</b></td></tr>
+        <tr><td>OSPF</td><td><b>Cost</b> based on cumulative <b>bandwidth</b>; faster link = lower cost</td></tr>
+        <tr><td>EIGRP</td><td><b>Slowest bandwidth + delay</b>; can include load and reliability</td></tr>
       </table></div>
       <ul style="margin-top:12px">
-        <li><b>IGP</b> = within one organization · <b>EGP</b> = only <b>BGP</b> (between ASes, ISPs)</li>
-        <li>Distance vector: RIPv2/RIPng, EIGRP · Link-state: OSPFv2/v3, IS-IS · Path vector: BGP-4/BGP-MP</li>
-        <li>RIPv1 1988 · ARPANET 1969</li>
-        <li>Components: <b>data structures (RAM)</b>, <b>messages</b>, <b>algorithm</b></li>
-        <li>Metrics: RIP = <b>hop count (max 15)</b> · OSPF = <b>cost (bandwidth)</b> · EIGRP = <b>slowest bandwidth + delay</b></li>
-        <li><b>Equal cost load balancing</b> · only <b>EIGRP</b> does unequal cost</li>
+        <li><b>Equal cost load balancing</b> — two or more paths with the same metric → traffic is sent over <b>all of them equally</b>. The table shows one destination with <b>multiple exit interfaces</b>.</li>
+        <li>Automatic with dynamic protocols; with static routes, configure multiple routes with <b>different next hops</b>.</li>
+        <li><b>Only EIGRP</b> supports <b>unequal cost</b> load balancing.</li>
       </ul>`]
   ]
 };

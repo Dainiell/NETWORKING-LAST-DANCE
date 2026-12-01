@@ -482,3 +482,9 @@ body { transition: background-color .25s, color .25s; }
 .sticker-card .stat-sub b { color: var(--accent); }
 .sticker-mini { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: inline-grid; place-items: center; animation: wobble 2.6s ease-in-out infinite; }
 .sticker-mini .sticker-ico { width: 13px; height: 13px; }
+
+/* notes callouts */
+.note-body p { margin: 0 0 10px; }
+.note-body .tbl-wrap + p, .note-body .tbl-wrap + ul { margin-top: 12px; }
+.note-body ul ul { margin-top: 4px; }
+.tip { padding: 10px 14px; border-radius: 10px; background: var(--accent-soft); border-left: 3px solid var(--accent); color: var(--text); font-size: 14px; margin-top: 12px !important; }
